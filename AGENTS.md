@@ -1,18 +1,28 @@
 # Instructions for AI agents
 
-This fork adds `f11`, a CLI for Windows 11 style folder icons (see `tools/f11/README.md`).
+This fork adds `f11` (see `tools/f11/README.md`): Windows 11 style folder icons and one-command folder tidying.
 Do not edit `svg/` or `small/` unless asked to add an icon; follow the README's icon rules if you do.
 
-## Giving folders icons
+## Always
 
-1. Find an icon: `f11 search "<word>" --json` (English or Arabic words; aliases in `tools/f11/data/aliases.json`).
-2. Apply it: `f11 apply "<folder>" <icon-name> --json`. Keep the returned `journal` id.
-3. If the user does not like it: `f11 undo <journal-id> --json`.
+- Use `--json` and check `"ok"`. Keep the `journal` id from every change and tell the user; `f11 undo <id>` reverts it.
+- Never pass `--force` unless the user explicitly asked to touch a protected folder.
+- Never edit `desktop.ini` by hand.
 
-Always use `--json` and check `ok`. Never pass `--force` unless the user explicitly asked to change a system folder.
-Do not edit `desktop.ini` by hand; `f11` keeps it consistent and undoable.
+## Tidy a folder ("رتب مجلد التنزيلات")
 
-## Not built yet
+1. `f11 auto "<folder>" --plan-only --json` and show the user the plan (folders, file counts, what stays).
+2. Files the rules left in `skipped` can be grouped by you: over MCP call `plan_organize(folder, groups=[...])`;
+   from the CLI use `--ai <provider>` if one is configured.
+3. When the user agrees: `f11 execute <plan_id> --json` (or `f11 auto "<folder>" --yes --json` if they said go ahead).
 
-Designing new icons (`f11 design`), organizing a folder (`f11 organize`, `f11 auto`) and the MCP server are
-planned phases; don't promise them as working.
+## Give one folder an icon
+
+`f11 search "<word>" --json` → `f11 apply "<folder>" <name> --json`.
+No good match (score below ~75)? Design one: write a simple `viewBox="0 0 24 24"` emblem SVG (filled paths,
+no text, no images), save it, then `f11 design <snake_name> --emblem <file> --color "#RRGGBB" --emblem-color "#FFFFFF" --json`
+and apply the returned `svg`. Check the returned `lint` list is empty.
+
+## MCP
+
+`f11 mcp` serves the same features as tools; see `skills/folder11/SKILL.md`.

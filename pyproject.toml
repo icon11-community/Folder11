@@ -14,7 +14,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest>=8", "mcp>=2.3"]
+mcp = ["mcp>=2.3"]
+anthropic = ["anthropic>=1.0"]
+exe = ["pyinstaller>=6"]
+all = ["mcp>=2.3", "anthropic>=1.0"]
 
 [project.scripts]
 f11 = "f11.cli:main"

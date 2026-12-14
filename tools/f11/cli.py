@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, catalog, convert, journal, winfolder
+from . import __version__, catalog, convert, design, journal, lint, organize, pipeline, providers, winfolder
 from .paths import F11Error, repo_root
 
 
@@ -108,27 +108,160 @@ def cmd_status(a) -> dict:
             "_text": f"{folder}: {icon or 'no custom icon'}"}
 
 
+def _entry_paths(entry: dict) -> list[str]:
+    out = []
+    for op in entry["ops"]:
+        p = op["before"]["folder"] if op["kind"] == "folder_state" else op.get("path") or op.get("src")
+        if p and p not in out:
+            out.append(p)
+    return out
+
+
 def cmd_undo(a) -> dict:
     entry = journal.load(a.id)
     if entry.get("undone"):
         raise F11Error(f"Journal entry {entry['id']} was already undone at {entry['undone']}.")
-    for op in reversed(entry["ops"]):
-        if op["kind"] == "folder_state":
-            winfolder.restore(op["before"])
+    warnings = pipeline.undo(entry)
     entry["undone"] = journal.now()
     journal.save(entry)
-    folders = [op["before"]["folder"] for op in entry["ops"]]
-    return {"undone": entry["id"], "action": entry["action"], "folders": folders,
-            "_text": f"Undid {entry['action']} {entry['id']}: " + ", ".join(folders)}
+    paths = _entry_paths(entry)
+    summary = f"{len(paths)} item(s)" if len(paths) > 3 else ", ".join(paths)
+    text = f"Undid {entry['action']} {entry['id']}: {summary}"
+    if warnings:
+        text += "\nWarnings:\n  " + "\n  ".join(warnings)
+    return {"undone": entry["id"], "action": entry["action"], "paths": paths, "warnings": warnings, "_text": text}
 
 
 def cmd_journal(a) -> dict:
     entries = journal.list_entries()[: a.limit]
     rows = [{"id": e["id"], "action": e["action"], "created": e["created"], "undone": e.get("undone"),
-             "folders": [op["before"]["folder"] for op in e["ops"]]} for e in entries]
-    text = "\n".join(f"{r['id']}  {r['action']:<6} {'(undone) ' if r['undone'] else ''}{', '.join(r['folders'])}"
+             "ops": len(e["ops"]), "root": e["args"].get("root") or e["args"].get("folder")
+             or ", ".join(e["args"].get("folders", []))} for e in entries]
+    text = "\n".join(f"{r['id']}  {r['action']:<8} {'(undone) ' if r['undone'] else ''}{r['ops']:>4} ops  {r['root']}"
                      for r in rows) or "Journal is empty."
     return {"entries": rows, "_text": text}
+
+
+def cmd_design(a) -> dict:
+    provider = providers.get(a.ai) if a.prompt else None
+    color = a.color
+    if a.emblem:
+        emblem = Path(a.emblem).read_text(encoding="utf-8")
+    elif a.text:
+        emblem = design.text_emblem(a.text)
+    elif a.prompt:
+        if provider is None:
+            raise F11Error("--prompt needs an AI provider: add --ai anthropic|openai|gemini|ollama (or set F11_AI).")
+        from .ai import design_emblem
+        emblem, ai_color = design_emblem(provider, a.prompt)
+        color = color or ai_color
+    else:
+        emblem = None
+    recolor = bool(a.prompt) or bool(a.emblem and a.emblem_color)
+    made = design.save(a.name, emblem, color or design.DEFAULT_COLOR, a.emblem_color, to_repo=a.to_repo, recolor=recolor)
+    issues = lint.lint(Path(made.svg))
+    ico = convert.cached_ico(Path(made.svg), Path(made.small), made.name)
+    text = f"Designed {made.name}\n  svg:   {made.svg}\n  small: {made.small}\n  ico:   {ico}"
+    text += "\n  lint:  " + ("ok" if not issues else "; ".join(issues))
+    text += f"\nApply with: f11 apply <folder> \"{made.svg}\""
+    return {"name": made.name, "svg": made.svg, "small": made.small, "ico": str(ico), "lint": issues, "_text": text}
+
+
+def cmd_lint(a) -> dict:
+    results = {}
+    for f in a.files:
+        results[f] = lint.lint(Path(f), check_name=not a.no_name)
+    bad = {k: v for k, v in results.items() if v}
+    text = "\n".join(f"{k}: {'; '.join(v)}" for k, v in bad.items()) or f"{len(results)} file(s) ok"
+    if bad:
+        raise F11Error(text)
+    return {"results": results, "_text": text}
+
+
+def _plan_text(plan: dict) -> str:
+    lines = [f"Plan {plan['id']} for {plan['root']}"]
+    by_folder: dict[str, list[str]] = {}
+    for m in plan["moves"]:
+        by_folder.setdefault(m["dst"].split("/")[0], []).append(m["src"])
+    icons = {f["path"]: f["icon"] for f in plan["folders"]}
+    for folder, files in sorted(by_folder.items()):
+        lines.append(f"  {folder}/  ({len(files)} files, icon {icons.get(folder, '-')})")
+        for name in files[:5]:
+            lines.append(f"      {name}")
+        if len(files) > 5:
+            lines.append(f"      ... {len(files) - 5} more")
+    if plan["skipped"]:
+        lines.append(f"  left in place: {len(plan['skipped'])} file(s)")
+        for s in plan["skipped"][:5]:
+            lines.append(f"      {s['src']}  ({s['reason']})")
+    return "\n".join(lines)
+
+
+def _confirm(a, plan: dict) -> bool:
+    if a.yes:
+        return True
+    if a.json or not sys.stdin.isatty():
+        return False
+    if not plan["moves"]:
+        return False
+    print(_plan_text(plan))
+    answer = input(f"Move {len(plan['moves'])} file(s) and set folder icons? [y/N] ").strip().lower()
+    return answer in ("y", "yes", "نعم", "ن")
+
+
+def _organize(a, icons: bool) -> dict:
+    provider = providers.get(a.ai)
+    plan = organize.make_plan(Path(a.folder), lang=a.lang, provider=provider, ai_all=a.ai_all,
+                              force=a.force, instructions=a.instructions or "")
+    if a.plan_only or not _confirm(a, plan):
+        hint = f"\nNothing moved yet. Run it with: f11 execute {plan['id']}" if plan["moves"] else "\nNothing to move."
+        return {"executed": False, "plan": plan, "_text": _plan_text(plan) + hint}
+    result = pipeline.run_plan(plan, provider, icons=icons and not a.no_icons, action="auto" if icons else "organize")
+    text = (f"Moved {len(result['moved'])} file(s) into {len(plan['folders'])} folder(s); "
+            f"{len(result['icons'])} folder icon(s) set.")
+    if result["failed"]:
+        text += f"\nNot moved ({len(result['failed'])}): " + ", ".join(f["src"] for f in result["failed"][:10])
+    if result["icon_errors"]:
+        text += "\nIcon problems: " + "; ".join(f"{e['folder']}: {e['error']}" for e in result["icon_errors"])
+    text += f"\nUndo everything with: f11 undo {result['journal']}"
+    return {"executed": True, "plan_id": plan["id"], **result, "_text": text}
+
+
+def cmd_organize(a) -> dict:
+    return _organize(a, icons=False)
+
+
+def cmd_auto(a) -> dict:
+    return _organize(a, icons=True)
+
+
+def cmd_execute(a) -> dict:
+    plan = organize.load_plan(a.plan_id)
+    provider = providers.get(a.ai)
+    result = pipeline.run_plan(plan, provider, icons=not a.no_icons, action="execute")
+    text = f"Moved {len(result['moved'])} file(s); {len(result['icons'])} folder icon(s) set."
+    if result["failed"]:
+        text += f"\nNot moved ({len(result['failed'])}): " + ", ".join(f["src"] for f in result["failed"][:10])
+    if result["icon_errors"]:
+        text += "\nIcon problems: " + "; ".join(f"{e['folder']}: {e['error']}" for e in result["icon_errors"])
+    text += f"\nUndo everything with: f11 undo {result['journal']}"
+    return {"plan_id": plan["id"], **result, "_text": text}
+
+
+def cmd_mcp(a) -> dict:
+    from .mcp_server import serve
+    serve()
+    return {"_text": ""}
+
+
+def cmd_shell(a) -> dict:
+    from . import shellmenu
+    if a.action == "install":
+        keys = shellmenu.install()
+        return {"installed": keys, "_text": "Explorer menu installed (right-click a folder, or inside a folder): "
+                                            "'Organize with Folder11', 'Folder11 icon...'"}
+    shellmenu.uninstall()
+    return {"installed": [], "_text": "Explorer menu removed."}
 
 
 # ---------------------------------------------------------------- parser
@@ -178,6 +311,54 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("undo", parents=[common], help="undo an apply/reset (default: the last one)")
     s.add_argument("id", nargs="?", default="last")
     s.set_defaults(func=cmd_undo)
+
+    s = sub.add_parser("design", parents=[common], help="make a new icon: folder template + emblem")
+    s.add_argument("name", help="snake_case icon name; a free variant number is added if it exists")
+    g = s.add_mutually_exclusive_group()
+    g.add_argument("--emblem", help="emblem .svg file (vector only)")
+    g.add_argument("--text", help="1-3 characters as the emblem, e.g. A or ع")
+    g.add_argument("--prompt", help="describe the emblem; an AI draws it (needs --ai)")
+    s.add_argument("--color", help="folder colour, hex (default Windows yellow)")
+    s.add_argument("--emblem-color", help="emblem colour, hex (default: contrasting)")
+    s.add_argument("--ai", help="provider for --prompt: anthropic, openai, gemini, ollama")
+    s.add_argument("--to-repo", action="store_true", help="write into svg/ and small/ of the Folder11 repo")
+    s.set_defaults(func=cmd_design)
+
+    s = sub.add_parser("lint", parents=[common], help="check SVG icons against the Folder11 rules")
+    s.add_argument("files", nargs="+")
+    s.add_argument("--no-name", action="store_true", help="skip the file-name rule")
+    s.set_defaults(func=cmd_lint)
+
+    org = argparse.ArgumentParser(add_help=False)
+    org.add_argument("folder")
+    org.add_argument("--ai", help="also sort what rules cannot: anthropic, openai, gemini, ollama, none")
+    org.add_argument("--ai-all", action="store_true", help="let the AI group every file by meaning, not only leftovers")
+    org.add_argument("--instructions", help="extra guidance for the AI, e.g. 'group invoices by year'")
+    org.add_argument("--lang", default="en", choices=["en", "ar"], help="language for new folder names")
+    org.add_argument("--plan-only", action="store_true", help="save and show the plan, move nothing")
+    org.add_argument("--yes", "-y", action="store_true", help="do it without asking")
+    org.add_argument("--force", action="store_true", help="allow protected folders")
+
+    s = sub.add_parser("organize", parents=[common, org], help="sort loose files into subfolders")
+    s.add_argument("--no-icons", action="store_true", help=argparse.SUPPRESS)
+    s.set_defaults(func=cmd_organize)
+
+    s = sub.add_parser("auto", parents=[common, org], help="ONE COMMAND: organize a folder and give every subfolder an icon")
+    s.add_argument("--no-icons", action="store_true", help="only move files")
+    s.set_defaults(func=cmd_auto)
+
+    s = sub.add_parser("execute", parents=[common], help="run a saved plan (from --plan-only)")
+    s.add_argument("plan_id")
+    s.add_argument("--ai", help="provider for icons the plan asks to design")
+    s.add_argument("--no-icons", action="store_true")
+    s.set_defaults(func=cmd_execute)
+
+    s = sub.add_parser("mcp", parents=[common], help="run the MCP server on stdio (for Claude Desktop, Cursor, ...)")
+    s.set_defaults(func=cmd_mcp)
+
+    s = sub.add_parser("shell", parents=[common], help="add or remove the Explorer right-click menu")
+    s.add_argument("action", choices=["install", "uninstall"])
+    s.set_defaults(func=cmd_shell)
 
     s = sub.add_parser("journal", parents=[common], help="list recent changes")
     s.add_argument("--limit", type=int, default=20)

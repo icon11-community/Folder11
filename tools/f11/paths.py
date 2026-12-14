@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 
@@ -17,6 +18,8 @@ def repo_root() -> Path:
     """
     env = os.environ.get("F11_REPO")
     candidates = [Path(env)] if env else []
+    if getattr(sys, "frozen", False):                      # f11.exe built with PyInstaller: icons are bundled
+        candidates.append(Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)))
     candidates += [Path(__file__).resolve(), Path.cwd().resolve()]
     for start in candidates:
         for p in [start, *start.parents]:

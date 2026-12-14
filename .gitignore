@@ -6,3 +6,6 @@ dist/
 .pytest_cache/
 catalog.json
 _f11_try/
+dist/
+build/
+f11.spec
