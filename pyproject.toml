@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "f11"
+version = "0.1.0"
+description = "Folder11 CLI: find, convert and apply Windows 11 style folder icons, driven by people or AI agents."
+readme = "tools/f11/README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "resvg-py>=0.5",
+  "pillow>=10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+f11 = "f11.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "tools" }
+
+[tool.setuptools.packages.find]
+where = ["tools"]
+
+[tool.setuptools.package-data]
+f11 = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["windows_only: needs Windows shell APIs"]
