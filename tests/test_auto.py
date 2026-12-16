@@ -4,9 +4,9 @@ import sys
 
 import pytest
 
-from f11 import cli, journal, organize, pipeline, winfolder
+from f11 import cli, folders, journal, organize, pipeline
 
-pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
+pytestmark = pytest.mark.skipif(sys.platform not in ("win32", "darwin"), reason="needs Windows or macOS")
 
 
 def test_one_command_with_icons_and_undo(tmp_path, capsys):
@@ -16,7 +16,7 @@ def test_one_command_with_icons_and_undo(tmp_path, capsys):
     out = json.loads(capsys.readouterr().out)
     assert out["executed"] and len(out["moved"]) == 4 and len(out["icons"]) == 3
     for folder in ("Pictures", "Music", "PDFs"):
-        assert winfolder.current_icon(tmp_path / folder).startswith(".f11-")
+        assert folders.current_icon(tmp_path / folder)
     assert (tmp_path / "notes.qqq").is_file()                         # nothing matched it, no AI: stays
 
     assert cli.main(["undo", out["journal"]]) == 0
@@ -29,7 +29,7 @@ def test_designed_icon_for_new_category(tmp_path):
     plan = organize.make_plan(tmp_path, provider=FakeProvider())
     result = pipeline.run_plan(plan, FakeProvider())
     assert result["icons"] and result["icons"][0]["folder"] == "Oman Trip"
-    assert winfolder.current_icon(tmp_path / "Oman Trip")
+    assert folders.current_icon(tmp_path / "Oman Trip")
     pipeline.undo(journal.load(result["journal"]))
     assert sorted(p.name for p in tmp_path.iterdir()) == ["trip notes.xyz"]
 
@@ -37,10 +37,10 @@ def test_designed_icon_for_new_category(tmp_path):
 def test_existing_folder_icon_is_kept(tmp_path):
     (tmp_path / "Pictures").mkdir()
     assert cli.main(["apply", str(tmp_path / "Pictures"), "claude"]) == 0
-    mine = winfolder.current_icon(tmp_path / "Pictures")
+    mine = folders.current_icon(tmp_path / "Pictures")
     (tmp_path / "a.jpg").write_bytes(b"x")
     assert cli.main(["auto", str(tmp_path), "--yes"]) == 0
-    assert winfolder.current_icon(tmp_path / "Pictures") == mine
+    assert folders.current_icon(tmp_path / "Pictures") == mine
 
 
 def test_mcp_tools_end_to_end(tmp_path):

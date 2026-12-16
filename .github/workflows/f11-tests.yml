@@ -8,7 +8,11 @@ on:
 jobs:
   test:
     if: github.repository_owner != 'icon11-community'
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,3 +36,26 @@ jobs:
         with:
           name: f11-windows
           path: dist/f11
+  mac-extension:
+    if: github.repository_owner != 'icon11-community'
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/build-mac.sh
+      - name: Run the packed extension's server over stdio
+        run: |
+          mkdir -p /tmp/ext && cd /tmp/ext && unzip -q "$GITHUB_WORKSPACE"/dist/folder11-*-macos.mcpb
+          test -x server/f11
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            | server/f11 mcp | head -c 300
+      - uses: actions/upload-artifact@v4
+        with:
+          name: folder11-macos-mcpb
+          path: dist/*.mcpb

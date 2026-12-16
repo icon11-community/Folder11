@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, brand, catalog, convert, design, journal, lint, organize, pipeline, providers, winfolder
+from . import __version__, brand, catalog, convert, design, folders, journal, lint, organize, pipeline, providers
 from .paths import F11Error, repo_root
 
 
@@ -79,7 +79,7 @@ def cmd_convert(a) -> dict:
 def cmd_apply(a) -> dict:
     ico, label = resolve_ico(a.icon)
     entry = journal.new("apply", {"folder": a.folder, "icon": a.icon})
-    op = winfolder.apply(Path(a.folder), ico, _key(ico), force=a.force)
+    op = folders.apply(Path(a.folder), ico, _key(ico), label, force=a.force)
     entry["ops"].append(op)
     journal.save(entry)
     folder = op["before"]["folder"]
@@ -91,7 +91,7 @@ def cmd_reset(a) -> dict:
     entry = journal.new("reset", {"folders": a.folders})
     done = []
     for f in a.folders:
-        op = winfolder.reset(Path(f), force=a.force)
+        op = folders.reset(Path(f), force=a.force)
         entry["ops"].append(op)
         done.append(op["before"]["folder"])
     journal.save(entry)
@@ -103,7 +103,7 @@ def cmd_status(a) -> dict:
     folder = Path(a.folder).expanduser().resolve()
     if not folder.is_dir():
         raise F11Error(f"Not a folder: {folder}")
-    icon = winfolder.current_icon(folder)
+    icon = folders.current_icon(folder)
     return {"folder": str(folder), "icon_resource": icon,
             "_text": f"{folder}: {icon or 'no custom icon'}"}
 
@@ -305,7 +305,7 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--json", action="store_true", help="machine-readable output")
 
     p = argparse.ArgumentParser(prog="f11", parents=[common],
-                                description="Folder11: find, convert and apply Windows 11 style folder icons.")
+                                description="Folder11: find, convert and apply Windows 11 style folder icons (Windows and macOS).")
     p.add_argument("--version", action="version", version=f"f11 {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
 

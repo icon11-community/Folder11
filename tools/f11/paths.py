@@ -87,6 +87,8 @@ def data_home() -> Path:
     env = os.environ.get("F11_HOME")
     if env:
         base = Path(env)
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support" / "Folder11"
     else:
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share") / "Folder11"
     base.mkdir(parents=True, exist_ok=True)

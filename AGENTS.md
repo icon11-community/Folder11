@@ -30,3 +30,5 @@ and apply the returned `svg`. Check the returned `lint` list is empty.
 For a client or project folder, `f11 brand <folder>` (MCP: `find_logos` then `brand_icon`, preview first)
 puts the project's own logo on a folder in its brand colour; files inside are never touched.
 Keep `mcpb/manifest.json` (version, tools, prompts) in step with the server; `tests/test_brand.py` checks it.
+Folder icons work on Windows (`winfolder.py`, desktop.ini) and macOS (`macfolder.py`, `Icon\r` via osascript);
+always go through `folders.py`, which picks one and keeps undo exact. macOS tests run only on a Mac (CI).

@@ -7,7 +7,7 @@ import re
 import unicodedata
 from pathlib import Path
 
-from . import catalog, convert, design, journal, organize, winfolder
+from . import catalog, convert, design, folders, journal, organize
 from .paths import F11Error, repo_root
 
 
@@ -49,14 +49,14 @@ def run_plan(plan: dict, provider=None, icons: bool = True, action: str = "execu
             folder = root / f["path"]
             if not folder.is_dir():
                 continue
-            if f.get("exists") and winfolder.current_icon(folder):
+            if f.get("exists") and folders.current_icon(folder):
                 continue                        # the user's own folder already has an icon: leave it
             try:
                 got = icon_for(f["icon"], f["path"], provider)
                 if got is None:
                     continue
                 ico, label = got
-                op = winfolder.apply(folder, ico, convert.cache_key(ico, None))
+                op = folders.apply(folder, ico, convert.cache_key(ico, None), label)
                 entry["ops"].append(op)
                 journal.save(entry)
                 applied.append({"folder": f["path"], "icon": label})
@@ -71,7 +71,7 @@ def undo(entry: dict) -> list[str]:
     for op in reversed(entry["ops"]):
         try:
             if op["kind"] == "folder_state":
-                winfolder.restore(op["before"])
+                folders.restore(op["before"])
             else:
                 w = organize.undo_op(op)
                 if w:

@@ -4,7 +4,7 @@ Find, design and apply Windows 11 style folder icons, and tidy a whole folder wi
 Built so that **any AI** can drive it: every command speaks `--json`, there is an MCP server, and
 `AGENTS.md` / `skills/folder11/SKILL.md` tell agents how to use it.
 
-## Install (Windows)
+## Install (Windows and macOS)
 
 **For Claude Desktop, Claude Code, Cursor and other AI apps, see [mcpb/README.md](../../mcpb/README.md)**
 (one-click `.mcpb` extension, or one command).
@@ -32,7 +32,8 @@ What happens: known file types go to category folders (`tools/f11/data/organize.
 with `--ai`, the rest is grouped by meaning (the model sees **only names, sizes and dates**); every new folder gets
 a matching Folder11 icon, or a newly designed one when none fits. Subfolders you already have are never touched,
 unfinished downloads and hidden/system files stay, name clashes become `name (2).ext`.
-Drive roots, Windows/Program Files, your profile folder, AppData and git repositories are refused unless `--force`.
+Drive roots, Windows/Program Files, your profile folder, AppData and git repositories are refused unless `--force`;
+on macOS also /System, /Library, ~/Library and app bundles. On a Mac the icon is stored in the folder's invisible `Icon\r` file.
 
 ## All commands
 
@@ -52,7 +53,7 @@ Drive roots, Windows/Program Files, your profile folder, AppData and git reposit
 | `f11 auto D:\X --plan-only` then `f11 execute <plan-id>` | Review first, run later |
 | `f11 undo [id]` / `f11 journal` | Undo anything exactly / list changes |
 | `f11 mcp` | MCP server on stdio |
-| `f11 shell install` / `uninstall` | Explorer right-click menu: "Organize with Folder11", "Folder11 icon..." |
+| `f11 shell install` / `uninstall` | Explorer right-click menu: "Organize with Folder11", "Folder11 icon..." (Windows only) |
 
 Designs go to `%LOCALAPPDATA%\Folder11\designs` (or `F11_HOME`); `--to-repo` writes them into `svg/` and `small/`
 for a contribution. Names follow the README: snake_case, and an existing name gets the next `-N`, never overwritten.

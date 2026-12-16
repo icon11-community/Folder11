@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from mcp.server.mcpserver import Image, MCPServer
 from mcp.types import ToolAnnotations
 
-from . import brand, catalog, cli, convert, design, journal, lint, organize, pipeline, providers, winfolder
+from . import brand, catalog, cli, convert, design, journal, lint, organize, pipeline, providers
 from .paths import F11Error, repo_root
 
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
@@ -24,7 +24,7 @@ server = MCPServer(
     name="folder11",
     title="Folder11 icons",
     instructions=(
-        "Windows 11 style folder icons. Typical flow to tidy a folder: plan_organize(folder) -> show the user "
+        "Windows 11 style folder icons, on Windows and macOS. Typical flow to tidy a folder: plan_organize(folder) -> show the user "
         "the plan -> execute_plan(plan_id) -> tell the user the journal id; undo(journal_id) reverts everything. "
         "To give one folder an icon: search_icons, then apply_icon. To make a new icon, call design_icon with "
         "a simple 24x24 emblem SVG you draw yourself. For a client/project folder, find_logos then brand_icon puts the "
@@ -95,7 +95,7 @@ def apply_icon(folder: str, icon: str) -> dict:
 
 @server.tool(annotations=WRITE)
 def reset_icon(folder: str) -> dict:
-    """Remove a folder's custom icon (other desktop.ini settings stay). Undoable."""
+    """Remove a folder's custom icon (other desktop.ini settings stay on Windows). Undoable."""
     return _strip(cli.cmd_reset(_ns(folders=[folder], force=False)))
 
 

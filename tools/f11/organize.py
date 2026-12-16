@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import re
 import secrets
 import tempfile
@@ -19,12 +20,13 @@ from pathlib import Path
 
 from . import journal
 from .paths import F11Error, data_home
-from .winfolder import ICO_PREFIX, check_folder
+from .folders import check_folder
+from .winfolder import ICO_PREFIX
 
 PLAN_VERSION = 1
 _BAD_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 _RESERVED = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))}
-SKIP_NAMES = {"desktop.ini", "thumbs.db", ".ds_store"}
+SKIP_NAMES = {"desktop.ini", "thumbs.db", ".ds_store", "icon\r"}
 PARTIAL_EXT = {"crdownload", "part", "partial", "download", "tmp", "!ut"}
 
 
@@ -57,8 +59,10 @@ def _is_hidden(path: Path) -> bool:
     if path.name.startswith("."):
         return True
     try:
-        attrs = os.stat(path, follow_symlinks=False).st_file_attributes  # type: ignore[attr-defined]
-        return bool(attrs & 0x6)  # hidden or system
+        st = os.stat(path, follow_symlinks=False)
+        if hasattr(st, "st_file_attributes"):                 # Windows: hidden or system
+            return bool(st.st_file_attributes & 0x6)
+        return bool(getattr(st, "st_flags", 0) & 0x8000)      # macOS: UF_HIDDEN
     except (AttributeError, OSError):
         return False
 
@@ -69,6 +73,8 @@ def protect(root: Path, force: bool) -> Path:
         return root
     home = Path.home().resolve()
     blocked = [home] + [Path(os.environ[v]).resolve() for v in ("APPDATA", "LOCALAPPDATA") if os.environ.get(v)]
+    if sys.platform == "darwin":
+        blocked.append(home / "Library")
     temp = Path(tempfile.gettempdir()).resolve()
     for b in blocked:
         inside_temp = temp in root.parents
@@ -252,14 +258,19 @@ def undo_op(op: dict) -> str | None:
         os.rename(dst, src)
     elif op["kind"] == "mkdir":
         d = Path(op["path"])
-        leftovers = [p for p in d.iterdir() if not (p.name.lower() == "desktop.ini" or p.name.startswith(ICO_PREFIX))] \
+        ours = ("desktop.ini", ".ds_store", "icon\r")             # icon files f11 made, Finder's view cache
+        leftovers = [p for p in d.iterdir() if not (p.name.lower() in ours or p.name.startswith(ICO_PREFIX))] \
             if d.is_dir() else []
         if leftovers:
             return f"{d} is not empty; kept it"
         if d.is_dir():
-            from .winfolder import FILE_ATTRIBUTE_READONLY, _remove_file, get_attrs, set_attrs
-            for p in d.iterdir():
-                _remove_file(p)
-            set_attrs(d, get_attrs(d) & ~FILE_ATTRIBUTE_READONLY)
+            if sys.platform == "win32":
+                from .winfolder import FILE_ATTRIBUTE_READONLY, _remove_file, get_attrs, set_attrs
+                for p in d.iterdir():
+                    _remove_file(p)
+                set_attrs(d, get_attrs(d) & ~FILE_ATTRIBUTE_READONLY)
+            else:
+                for p in d.iterdir():
+                    p.unlink()
             d.rmdir()
     return None

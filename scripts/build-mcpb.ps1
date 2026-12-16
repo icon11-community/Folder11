@@ -8,7 +8,7 @@ if (-not (Test-Path dist\f11\f11.exe) -or $args -contains '-Rebuild') { & "$PSSc
 $stage = Join-Path $root 'build\mcpb'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force "$stage\server" | Out-Null
-Copy-Item mcpb\manifest.json $stage
+& .venv\Scripts\python.exe scripts\mcpb_manifest.py win32 "$stage\manifest.json"
 & .venv\Scripts\python.exe scripts\make_mcpb_icon.py "$stage\icon.png"
 Copy-Item dist\f11\* "$stage\server" -Recurse
 $version = (Get-Content mcpb\manifest.json -Raw | ConvertFrom-Json).version

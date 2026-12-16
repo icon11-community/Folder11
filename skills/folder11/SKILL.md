@@ -1,6 +1,6 @@
 ---
 name: folder11
-description: Design Windows 11 style folder icons, apply them to folders, and tidy a whole folder into icon-labelled subfolders with one command, using the f11 CLI or its MCP server. Use when the user wants folder icons, a custom folder look, to make project folder icons from a client's logo, or to organize/sort/clean up a folder on Windows (Arabic: رتب مجلد، أيقونة مجلد، نظم الملفات، أيقونة من الشعار).
+description: Design Windows 11 style folder icons, apply them to folders, and tidy a whole folder into icon-labelled subfolders with one command, using the f11 CLI or its MCP server. Use when the user wants folder icons, a custom folder look, to make project folder icons from a client's logo, or to organize/sort/clean up a folder on Windows or macOS (Arabic: رتب مجلد، أيقونة مجلد، نظم الملفات، أيقونة من الشعار).
 ---
 
 # Folder11 (f11)

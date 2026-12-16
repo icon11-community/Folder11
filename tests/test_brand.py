@@ -79,7 +79,7 @@ def test_find_logos_ranking(tmp_path):
     assert found[0] == "Logo.ai" and "notes.txt" not in found and found[-1].startswith("Mockup")
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
+@pytest.mark.skipif(sys.platform not in ("win32", "darwin"), reason="needs Windows or macOS")
 def test_cli_brand_apply_and_undo(tmp_path, capsys):
     proj = tmp_path / "Client"
     proj.mkdir()
@@ -87,11 +87,11 @@ def test_cli_brand_apply_and_undo(tmp_path, capsys):
     (proj / "work.txt").write_text("keep me")
     assert cli.main(["brand", str(proj), "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
-    from f11 import winfolder
-    assert winfolder.current_icon(proj).startswith(".f11-")
+    from f11 import folders
+    assert folders.current_icon(proj)
     assert (proj / "work.txt").read_text() == "keep me"
     assert cli.main(["undo", out["journal"]]) == 0
-    assert winfolder.current_icon(proj) is None
+    assert folders.current_icon(proj) is None
 
 
 def test_cli_preview_only_changes_nothing(tmp_path, capsys):

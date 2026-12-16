@@ -1,14 +1,17 @@
 # Folder11 for Claude and other AI apps (MCP)
 
 Folder11 gives your AI app tools to **tidy folders**, **give folders icons**, and **make project icons from a
-client's logo** on Windows. Nothing inside your folders is edited, and every change can be undone.
+client's logo** on Windows and macOS. Nothing inside your folders is edited, and every change can be undone.
 
 ## Install — pick one
 
 ### 1. Claude Desktop: one click (recommended, no Python needed)
 
-1. Download `folder11-<version>.mcpb` from the [latest release](https://github.com/Mulhamx4/Folder11/releases/latest).
+1. From the [latest release](https://github.com/Mulhamx4/Folder11/releases/latest) download
+   **Windows:** `folder11-<version>.mcpb` · **Mac (Apple silicon, M1 and later):** `folder11-<version>-macos.mcpb`.
 2. Double-click it (or drag it into **Claude Desktop → Settings → Extensions**) and press **Install**.
+
+Intel Mac: use option 2 or 3 below.
 
 ### 2. Claude Code: one command (needs [uv](https://docs.astral.sh/uv/))
 
@@ -22,10 +25,15 @@ claude mcp add folder11 -- uvx --from git+https://github.com/Mulhamx4/Folder11 f
 { "mcpServers": { "folder11": { "command": "uvx", "args": ["--from", "git+https://github.com/Mulhamx4/Folder11", "f11", "mcp"] } } }
 ```
 
-No uv? Unzip `f11-windows-<version>.zip` from the release and use `"command": "C:\\path\\to\\f11\\f11.exe", "args": ["mcp"]`.
+No uv? Windows: unzip `f11-windows-<version>.zip` from the release and use `"command": "C:\\path\\to\\f11\\f11.exe", "args": ["mcp"]`.
 
 The first time a tool needs the icons, the uv install downloads them once (about 10 MB) to
-`%LOCALAPPDATA%\Folder11\icons`. The `.mcpb` and `.exe` already include them.
+`%LOCALAPPDATA%\Folder11\icons` (Windows) or `~/Library/Application Support/Folder11/icons` (Mac).
+The `.mcpb` files already include them. Mac without uv: `brew install uv`.
+
+**Where the icon goes:** Windows keeps it as a hidden `.f11-….ico` plus `desktop.ini` inside the folder; macOS keeps
+it in the folder's invisible `Icon\r` file, the way Finder's own "Paste icon" does. Either way the icon moves with
+the folder, and undo restores the previous icon exactly. Undo a change on the system that made it.
 
 ## Use it
 
@@ -52,8 +60,12 @@ has an undo id.
 ## Build the extension yourself
 
 ```powershell
-.\scripts\build-mcpb.ps1 -Rebuild    # needs Python 3.10+, uv and Node.js; writes dist\folder11-<version>.mcpb
+.\scripts\build-mcpb.ps1 -Rebuild    # Windows: needs Python 3.10+, uv and Node.js; writes dist\folder11-<version>.mcpb
 ```
 
-Pushing a tag like `v0.2.0` makes the `f11 release` workflow build and publish both files to GitHub Releases.
+```bash
+./scripts/build-mac.sh                # Mac: needs Python 3.10+ and Node.js; writes dist/folder11-<version>-macos.mcpb
+```
+
+Pushing a tag like `v0.2.0` makes the `f11 release` workflow test on Windows and macOS, then publish the Windows `.mcpb` and zip and the macOS `.mcpb`.
 Keep `version` in `mcpb/manifest.json` equal to the package version (a test checks it).

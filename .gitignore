@@ -7,3 +7,4 @@ build/
 catalog.json
 dist/
 f11.spec
+.venv-mac/

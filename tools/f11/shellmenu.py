@@ -50,7 +50,7 @@ def entries(prefix: str | None = None) -> dict[str, dict[str, str]]:
 
 def install(hive=None) -> list[str]:
     if sys.platform != "win32":
-        raise F11Error("The Explorer menu needs Windows.")
+        raise F11Error("The right-click menu is for Windows Explorer only.")
     import winreg
     hive = hive or winreg.HKEY_CURRENT_USER
     written = []
@@ -83,7 +83,7 @@ def _delete_tree(hive, path: str) -> None:
 
 def uninstall(hive=None) -> None:
     if sys.platform != "win32":
-        raise F11Error("The Explorer menu needs Windows.")
+        raise F11Error("The right-click menu is for Windows Explorer only.")
     import winreg
     hive = hive or winreg.HKEY_CURRENT_USER
     for root in ROOTS:
