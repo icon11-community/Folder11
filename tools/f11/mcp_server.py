@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from mcp.server.mcpserver import Image, MCPServer
 from mcp.types import ToolAnnotations
 
-from . import catalog, cli, convert, design, journal, lint, organize, pipeline, providers, winfolder
+from . import brand, catalog, cli, convert, design, journal, lint, organize, pipeline, providers, winfolder
 from .paths import F11Error, repo_root
 
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
@@ -27,7 +27,9 @@ server = MCPServer(
         "Windows 11 style folder icons. Typical flow to tidy a folder: plan_organize(folder) -> show the user "
         "the plan -> execute_plan(plan_id) -> tell the user the journal id; undo(journal_id) reverts everything. "
         "To give one folder an icon: search_icons, then apply_icon. To make a new icon, call design_icon with "
-        "a simple 24x24 emblem SVG you draw yourself. Ask the user before execute_plan unless they asked you to go ahead."
+        "a simple 24x24 emblem SVG you draw yourself. For a client/project folder, find_logos then brand_icon puts the "
+        "project's own logo on a folder in its brand colour (show icon_preview first). "
+        "Ask the user before execute_plan unless they asked you to go ahead."
     ),
 )
 
@@ -49,11 +51,19 @@ def search_icons(query: str, limit: int = 10) -> dict:
 
 @server.tool(annotations=READ)
 def icon_preview(icon: str, size: int = 128) -> Image:
-    """PNG preview of a catalog icon (name) or of an .svg path, to show the user before applying."""
-    p = Path(icon)
-    svg = p if p.suffix.lower() == ".svg" and p.is_file() else catalog.get(icon).svg_path(repo_root())
-    img = convert.render_png(svg, max(16, min(size, 512)))
+    """PNG preview of a catalog icon (name), or of an .svg, .ico or .png path (e.g. brand_icon's preview)."""
     import io
+    from PIL import Image as PILImage
+    p = Path(icon)
+    size = max(16, min(size, 512))
+    if p.suffix.lower() in (".ico", ".png") and p.is_file():
+        img = PILImage.open(p)
+        if p.suffix.lower() == ".ico":
+            img.size = max(img.info.get("sizes", [img.size]))
+        img = img.convert("RGBA").resize((size, size))
+    else:
+        svg = p if p.suffix.lower() == ".svg" and p.is_file() else catalog.get(icon).svg_path(repo_root())
+        img = convert.render_png(svg, size)
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return Image(data=buf.getvalue(), format="png")
@@ -126,6 +136,58 @@ def undo(journal_id: str = "last") -> dict:
 def recent_changes(limit: int = 10) -> dict:
     """Recent f11 changes with their journal ids."""
     return _strip(cli.cmd_journal(_ns(limit=limit)))
+
+
+@server.tool(annotations=READ)
+def find_logos(folder: str, limit: int = 10) -> dict:
+    """Likely logo files inside a project folder (svg/png/pdf/ai), best match first."""
+    return {"folder": folder, "logos": brand.find_logos(folder, limit)}
+
+
+@server.tool(annotations=WRITE)
+def brand_icon(folder: str, logo: str | None = None, color: str | None = None, style: str = "light",
+               crop: list[float] | None = None, clear_background: bool = False, recolor: str | None = None,
+               preview_only: bool = False) -> dict:
+    """Give a project folder an icon made from its own logo, on a folder in the brand colour.
+
+    logo: a file path (default: best match from find_logos). color: #RRGGBB tab colour (default: from the logo).
+    style: "light" = white front, coloured tab, logo in its colours; "solid" = all brand colour, white logo.
+    crop: [left, top, right, bottom] fractions to cut a logo out of a bigger page. clear_background: drop a flat
+    coloured background around the logo. recolor: paint a logo one colour (e.g. a white logo -> "#2E3338").
+    preview_only: build it and return the preview path for icon_preview without changing the folder.
+    The folder's own files are never touched; undo(journal_id) restores the previous icon."""
+    return _strip(cli.cmd_brand(_ns(folder=folder, logo=logo, color=color, style=style,
+                                    crop=",".join(str(c) for c in crop) if crop else None,
+                                    clear_background=clear_background, recolor=recolor,
+                                    preview_only=preview_only, force=False)))
+
+
+@server.prompt(title="Tidy a folder")
+def tidy_folder(folder: str, language: str = "ar") -> str:
+    """Sort the loose files of a folder into named subfolders with matching icons."""
+    return (f"Tidy the folder {folder!r} with the folder11 tools. Call plan_organize(folder, lang={language!r}). "
+            "For files left in 'skipped', propose sensible groups yourself and call plan_organize again with groups. "
+            "Show me the plan as a short list (folder, number of files, icon) and wait for my OK. "
+            "Then execute_plan and tell me the journal id I can use to undo.")
+
+
+@server.prompt(title="Icon for a folder")
+def folder_icon(folder: str, idea: str = "") -> str:
+    """Pick or design a Folder11 icon for one folder."""
+    about = f" about {idea!r}" if idea else ""
+    return (f"Give the folder {folder!r}{about} a fitting Folder11 icon. Use search_icons first (English or Arabic words). "
+            "Show the best 3 with icon_preview. If none fits, draw a simple 24x24 emblem SVG yourself and call design_icon, "
+            "then preview it. Apply my choice with apply_icon and tell me the journal id.")
+
+
+@server.prompt(title="Brand icons for project folders")
+def brand_project_folders(parent_folder: str) -> str:
+    """Give every project folder inside a parent folder an icon made from the project's own logo."""
+    return (f"For each subfolder of {parent_folder!r} (each is a client or project): call find_logos, choose the real "
+            "logo (prefer a clean SVG/AI/PDF of the logo itself, not a mockup or guideline page), then "
+            "brand_icon(..., preview_only=True) and show all previews with icon_preview. Skip folders with no logo and "
+            "folders that already have a custom icon unless I say otherwise. Never touch files inside the folders. "
+            "After I approve, apply them with brand_icon and list the journal ids.")
 
 
 def serve() -> None:

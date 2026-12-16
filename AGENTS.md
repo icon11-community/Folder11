@@ -25,4 +25,8 @@ and apply the returned `svg`. Check the returned `lint` list is empty.
 
 ## MCP
 
-`f11 mcp` serves the same features as tools; see `skills/folder11/SKILL.md`.
+`f11 mcp` serves the same features as tools, plus three prompts (`tidy_folder`, `folder_icon`,
+`brand_project_folders`); see `skills/folder11/SKILL.md`. Install for users: `mcpb/README.md`.
+For a client or project folder, `f11 brand <folder>` (MCP: `find_logos` then `brand_icon`, preview first)
+puts the project's own logo on a folder in its brand colour; files inside are never touched.
+Keep `mcpb/manifest.json` (version, tools, prompts) in step with the server; `tests/test_brand.py` checks it.

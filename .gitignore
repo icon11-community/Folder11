@@ -1,11 +1,9 @@
+*.egg-info/
+.pytest_cache/
 .venv/
 __pycache__/
-*.egg-info/
-build/
-dist/
-.pytest_cache/
-catalog.json
 _f11_try/
-dist/
 build/
+catalog.json
+dist/
 f11.spec

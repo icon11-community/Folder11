@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, catalog, convert, design, journal, lint, organize, pipeline, providers, winfolder
+from . import __version__, brand, catalog, convert, design, journal, lint, organize, pipeline, providers, winfolder
 from .paths import F11Error, repo_root
 
 
@@ -178,6 +178,40 @@ def cmd_lint(a) -> dict:
     return {"results": results, "_text": text}
 
 
+def cmd_logos(a) -> dict:
+    found = brand.find_logos(a.folder, a.limit)
+    text = "\n".join(f"{f['score']:6.1f}  {f['relative']}" for f in found) or "No logo-like files found."
+    return {"folder": a.folder, "logos": found, "_text": text}
+
+
+def _crop(value):
+    if not value:
+        return None
+    parts = [float(x) for x in value.split(",")]
+    if len(parts) != 4:
+        raise F11Error("--crop needs four numbers: left,top,right,bottom (fractions 0-1)")
+    return parts
+
+
+def cmd_brand(a) -> dict:
+    logo = a.logo
+    if not logo:
+        found = brand.find_logos(a.folder, 1)
+        if not found:
+            raise F11Error(f"No logo found in {a.folder}; pass one with --logo.")
+        logo = found[0]["path"]
+    made = brand.build(logo, a.color, a.style, _crop(a.crop), a.clear_background, a.recolor)
+    out = {"folder": a.folder, "logo": logo, "color": made["color"], "ico": made["ico"], "preview": made["preview"]}
+    if a.preview_only:
+        out["_text"] = f"Preview: {made['preview']}\n  logo:  {logo}\n  color: {made['color']}\nNothing applied."
+        return out
+    applied = cmd_apply(argparse.Namespace(folder=a.folder, icon=made["ico"], force=a.force))
+    out["journal"] = applied["journal"]
+    out["_text"] = (f"Brand icon on {applied['folder']}\n  logo:  {logo}\n  color: {made['color']}\n"
+                    f"Undo with: f11 undo {applied['journal']}")
+    return out
+
+
 def _plan_text(plan: dict) -> str:
     lines = [f"Plan {plan['id']} for {plan['root']}"]
     by_folder: dict[str, list[str]] = {}
@@ -328,6 +362,24 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("files", nargs="+")
     s.add_argument("--no-name", action="store_true", help="skip the file-name rule")
     s.set_defaults(func=cmd_lint)
+
+    s = sub.add_parser("logos", parents=[common], help="list likely logo files inside a project folder")
+    s.add_argument("folder")
+    s.add_argument("--limit", type=int, default=15)
+    s.set_defaults(func=cmd_logos)
+
+    s = sub.add_parser("brand", parents=[common], help="project icon: its own logo on a folder in the brand colour")
+    s.add_argument("folder")
+    s.add_argument("--logo", help="logo file (svg, png, jpg, pdf, ai); default: best match from 'f11 logos'")
+    s.add_argument("--color", help="tab colour, #RRGGBB; default: taken from the logo")
+    s.add_argument("--style", choices=["light", "solid"], default="light",
+                   help="light: white front + coloured tab, logo in its colours (default); solid: all brand colour, white logo")
+    s.add_argument("--crop", help="cut the logo out of a bigger page: left,top,right,bottom as fractions 0-1")
+    s.add_argument("--clear-background", action="store_true", help="remove a flat coloured background around the logo")
+    s.add_argument("--recolor", help="paint the whole logo one colour, e.g. a white logo made dark: #2E3338")
+    s.add_argument("--preview-only", action="store_true", help="build and show the icon without applying it")
+    s.add_argument("--force", action="store_true")
+    s.set_defaults(func=cmd_brand)
 
     org = argparse.ArgumentParser(add_help=False)
     org.add_argument("folder")

@@ -1,11 +1,11 @@
 ---
 name: folder11
-description: Design Windows 11 style folder icons, apply them to folders, and tidy a whole folder into icon-labelled subfolders with one command, using the f11 CLI or its MCP server. Use when the user wants folder icons, a custom folder look, or to organize/sort/clean up a folder on Windows (Arabic: رتب مجلد، أيقونة مجلد، نظم الملفات).
+description: Design Windows 11 style folder icons, apply them to folders, and tidy a whole folder into icon-labelled subfolders with one command, using the f11 CLI or its MCP server. Use when the user wants folder icons, a custom folder look, to make project folder icons from a client's logo, or to organize/sort/clean up a folder on Windows (Arabic: رتب مجلد، أيقونة مجلد، نظم الملفات، أيقونة من الشعار).
 ---
 
 # Folder11 (f11)
 
-Requires `f11` on PATH (`uv tool install -e ".[all]"` in the Folder11 repo, or `dist\f11\f11.exe`).
+Requires `f11` on PATH (`uv tool install git+https://github.com/Mulhamx4/Folder11`, or `dist\f11\f11.exe`).
 Always add `--json`; every change returns a `journal` id that `f11 undo <id>` reverts exactly.
 
 ## Tidy a folder
@@ -24,3 +24,13 @@ Always add `--json`; every change returns a `journal` id that `f11 undo <id>` re
 - Ask before moving files unless the user already said to go ahead.
 - Never use `--force`; never edit `desktop.ini` yourself.
 - If the user is unhappy: `f11 undo <journal id> --json`.
+
+## Icon from a project's logo
+For client or project folders. Never edit, move or rename anything inside them.
+1. `f11 logos "<folder>" --json` → pick the real logo (a clean SVG/AI/PDF of the logo, not a mockup or guideline page).
+2. `f11 brand "<folder>" --logo "<file>" --preview-only --json` → show the user `preview` (256 px PNG).
+   Default style: white front, tab in the brand colour, logo in its own colours. `--style solid` = coloured folder, white logo.
+   Fix a bad preview with `--color "#RRGGBB"`, `--crop l,t,r,b` (fractions, to cut a logo out of a page),
+   `--clear-background` (logo sits on a coloured box), or `--recolor "#2E3338"` (white logo invisible on the light front).
+3. After approval run it without `--preview-only`. Skip folders that already have a custom icon unless asked
+   (`f11 status`).

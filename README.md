@@ -13,6 +13,10 @@
 
 Folder11 is Windows 11-like custom directory icon. See [Folder11-ico](https://github.com/icon11-community/Folder11-ico) for ICO format.
 
+> **Use Folder11 from Claude or any AI app:** tidy folders, set icons and make icons from a project's logo in one
+> step. One-click install for Claude Desktop and one command for Claude Code, Cursor and others:
+> see [mcpb/README.md](mcpb/README.md). Command-line tool: [tools/f11/README.md](tools/f11/README.md).
+
 ## Table of Contents
 
 - [Table of Contents](#table-of-contents)

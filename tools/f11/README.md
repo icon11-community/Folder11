@@ -6,9 +6,14 @@ Built so that **any AI** can drive it: every command speaks `--json`, there is a
 
 ## Install (Windows)
 
+**For Claude Desktop, Claude Code, Cursor and other AI apps, see [mcpb/README.md](../../mcpb/README.md)**
+(one-click `.mcpb` extension, or one command).
+
+As a command-line tool:
+
 ```powershell
-cd path\to\Folder11
-uv tool install -e ".[all]"      # or: pipx install -e ".[all]"
+uv tool install git+https://github.com/Mulhamx4/Folder11    # icons download once on first use
+# or from a checkout:  uv tool install -e ".[all]"
 f11 --version
 ```
 
@@ -41,6 +46,8 @@ Drive roots, Windows/Program Files, your profile folder, AppData and git reposit
 | `f11 design my_icon --emblem e.svg --color "#3B82F6"` | New icon: Folder11 folder shape + your emblem |
 | `f11 design my_icon --text ع` / `--prompt "travel" --ai ollama` | Emblem from text, or drawn by an AI |
 | `f11 lint svg\*.svg` | Check icons against the README rules (vector only, 1:1, margins, naming) |
+| `f11 logos "D:\Clients\Acme"` | Likely logo files inside a project folder, best first |
+| `f11 brand "D:\Clients\Acme"` | Icon from the project's own logo on a folder in its brand colour (`--logo`, `--color`, `--style solid`, `--crop`, `--clear-background`, `--recolor`, `--preview-only`) |
 | `f11 organize D:\X` | Like `auto` without icons |
 | `f11 auto D:\X --plan-only` then `f11 execute <plan-id>` | Review first, run later |
 | `f11 undo [id]` / `f11 journal` | Undo anything exactly / list changes |
@@ -63,14 +70,17 @@ for a contribution. Names follow the README: snake_case, and an existing name ge
 Every answer is checked: unknown or duplicate files are ignored, folder names are sanitised, emblem SVGs with
 images, scripts, external links or entities are rejected. Small local models group files well but draw plain emblems.
 
-## Claude Desktop / Cursor (MCP)
+## Claude Desktop / Claude Code / Cursor (MCP)
+
+Install steps: [mcpb/README.md](../../mcpb/README.md). With `f11` already on PATH:
 
 ```json
 { "mcpServers": { "folder11": { "command": "f11", "args": ["mcp"] } } }
 ```
 
 Tools: `search_icons`, `icon_preview`, `design_icon`, `lint_icon`, `apply_icon`, `reset_icon`, `folder_status`,
-`plan_organize`, `execute_plan`, `undo`, `recent_changes`. The connected AI can draw emblems and group files itself
+`find_logos`, `brand_icon`, `plan_organize`, `execute_plan`, `undo`, `recent_changes`. Prompts: `tidy_folder`,
+`folder_icon`, `brand_project_folders`. The connected AI can draw emblems and group files itself
 (`design_icon(emblem_svg=...)`, `plan_organize(groups=[...])`), so no API key is needed on the machine.
 Files only move through `execute_plan`, which accepts only a plan id that `plan_organize` created.
 

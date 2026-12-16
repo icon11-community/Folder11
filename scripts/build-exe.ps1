@@ -9,7 +9,7 @@ uv pip install -p .venv -e ".[all,exe]"
     --paths tools `
     --add-data "svg;svg" --add-data "small;small" `
     --add-data "tools\f11\data;f11\data" `
-    --collect-all resvg_py --collect-submodules f11 `
+    --collect-all resvg_py --collect-all pypdfium2 --collect-submodules f11 --exclude-module pymupdf --exclude-module fitz --exclude-module numpy --exclude-module onnxruntime `
     scripts\f11_entry.py
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 & dist\f11\f11.exe --version
