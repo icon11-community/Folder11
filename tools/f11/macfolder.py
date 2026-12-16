@@ -31,7 +31,6 @@ function run(argv) {
     if (!img || img.isNil()) { return 'error: macOS could not read the icon image'; }
     return ws.setIconForFileOptions(img, folder, 0) ? 'ok' : 'error: macOS refused to set the icon';
   }
-  if (mode === 'clear') { return ws.setIconForFileOptions(null, folder, 0) ? 'ok' : 'error: macOS refused to remove the icon'; }
   if (mode === 'refresh') { ws.noteFileSystemChanged(folder); return 'ok'; }
   return 'error: unknown mode';
 }
@@ -120,9 +119,16 @@ def apply(folder: Path, ico: Path, label: str) -> dict:
 def reset(folder: Path) -> dict:
     _require_mac()
     before = snapshot(folder)
-    if (folder / ICON_FILE).exists() or before["finder_info"]:
-        _workspace("clear", folder)
-        _workspace("refresh", folder)
+    icon = folder / ICON_FILE
+    if icon.exists():
+        icon.unlink()
+    if before["finder_info"]:                            # clear "has custom icon", keep the other Finder flags
+        info = bytearray.fromhex(before["finder_info"])
+        if len(info) > 8 and info[8] & HAS_CUSTOM_ICON:
+            info[8] &= ~HAS_CUSTOM_ICON & 0xFF
+            set_xattr(folder, FINDER_INFO, bytes(info) if any(info) else None)
+    os.utime(folder)
+    _workspace("refresh", folder)
     return {"kind": "folder_state", "before": before}
 
 

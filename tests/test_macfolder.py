@@ -71,6 +71,12 @@ def test_reset_and_status_on_mac(tmp_path, capsys):
     proj = tmp_path / "Docs"
     proj.mkdir()
     assert cli.main(["apply", str(proj), "pictures"]) == 0
+    applied = macfolder.snapshot(proj)
+    capsys.readouterr()
     assert cli.main(["reset", str(proj), "--json"]) == 0
+    reset_id = json.loads(capsys.readouterr().out)["journal"]
     assert folders.current_icon(proj) is None
+    assert not (proj / macfolder.ICON_FILE).exists()
     assert cli.main(["status", str(proj)]) == 0
+    assert cli.main(["undo", reset_id]) == 0                # undoing the reset brings the icon back exactly
+    assert macfolder.snapshot(proj) == applied
