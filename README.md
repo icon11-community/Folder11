@@ -13,13 +13,34 @@
 
 Folder11 is Windows 11-like custom directory icon. See [Folder11-ico](https://github.com/icon11-community/Folder11-ico) for ICO format.
 
-> **Use Folder11 from Claude or any AI app:** tidy folders, set icons and make icons from a project's logo in one
-> step. One-click install for Claude Desktop and one command for Claude Code, Cursor and others:
-> see [mcpb/README.md](mcpb/README.md). Command-line tool: [tools/f11/README.md](tools/f11/README.md).
+## Use Folder11 from Claude (MCP)
+
+Give folders icons, make icons from each client's logo, or tidy a folder, on **Windows and macOS**, just by asking
+Claude in English or Arabic. Nothing inside your folders is edited, and every change can be undone.
+
+**Install** (needs [uv](https://docs.astral.sh/uv/); Mac: `brew install uv`):
+
+```bash
+claude mcp add folder11 --scope user -- uvx --from git+https://github.com/Mulhamx4/Folder11 f11 mcp
+```
+
+**Use it:** open a new chat and ask, for example *"Make icons from each client's logo in ~/Clients"* or
+«سوّ أيقونات لمجلدات عملائي». Before any work Claude opens a small **control panel** in your browser:
+
+1. pick what the icons are for: clients, talents and hobbies, tidying, decorating, or something else;
+2. pick a style while watching live previews on a light or dark desktop. The style that matches your system's
+   light or dark mode is already suggested, or build your own style (shape, colours, logo) and keep it;
+3. preview your real folders with their own logos and untick any you want left alone, then press **Start**.
+
+Claude then shows the icons and waits for your OK before applying anything. Say "undo that" to go back.
+
+Other apps (Claude Desktop, Cursor, VS Code...) and all tools: [mcpb/README.md](mcpb/README.md).
+Command line (`f11 panel <folder>`, `f11 brand`, `f11 auto`...): [tools/f11/README.md](tools/f11/README.md).
 
 ## Table of Contents
 
 - [Table of Contents](#table-of-contents)
+- [Use Folder11 from Claude (MCP)](#use-folder11-from-claude-mcp)
 - [Contributing Guidelines](#contributing-guidelines)
   - [Icon Specification](#icon-specification)
   - [File Naming](#file-naming)

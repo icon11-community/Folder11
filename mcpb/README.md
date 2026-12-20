@@ -5,19 +5,21 @@ client's logo** on Windows and macOS. Nothing inside your folders is edited, and
 
 ## Install — pick one
 
-### 1. Claude Desktop: one click (recommended, no Python needed)
+### 1. Claude Code: one command (needs [uv](https://docs.astral.sh/uv/); Mac: `brew install uv`)
 
-1. From the [latest release](https://github.com/Mulhamx4/Folder11/releases/latest) download
+```bash
+claude mcp add folder11 --scope user -- uvx --from git+https://github.com/Mulhamx4/Folder11 f11 mcp
+```
+
+Then open a new chat. `--scope user` makes it available in every project.
+
+### 2. Claude Desktop: one click (no Python needed)
+
+1. From the [releases page](https://github.com/Mulhamx4/Folder11/releases) download
    **Windows:** `folder11-<version>.mcpb` · **Mac (Apple silicon, M1 and later):** `folder11-<version>-macos.mcpb`.
 2. Double-click it (or drag it into **Claude Desktop → Settings → Extensions**) and press **Install**.
 
-Intel Mac: use option 2 or 3 below.
-
-### 2. Claude Code: one command (needs [uv](https://docs.astral.sh/uv/))
-
-```powershell
-claude mcp add folder11 -- uvx --from git+https://github.com/Mulhamx4/Folder11 f11 mcp
-```
+No release yet, or an Intel Mac? Use option 1 or 3, or build it yourself (below).
 
 ### 3. Any other MCP app (Cursor, Windsurf, VS Code, ...)
 
@@ -39,12 +41,16 @@ the folder, and undo restores the previous icon exactly. Undo a change on the sy
 
 Just ask, in English or Arabic, or pick one of the ready prompts from the **+** menu:
 
-Claude first asks two short questions (a form, or in chat): **what the icons are for** — clients and projects,
-talents and hobbies, tidying up, decorating, or something else — and **which style**: Windows 11 or macOS, light,
-solid, dark, *auto* (follows your Mac's light/dark setting), or **your own style** (shape, colours, how the logo is
-painted), which is saved for next time. Pick **Start** from the **+** menu to begin that way. Where a browser is available Claude opens a small **control panel**
-instead: a local page with live previews of every style on a light or dark desktop, the style that matches your
-system already suggested, and your folders previewed with their own logos (`f11 panel <folder>` opens it too).
+Before any work Claude opens a small **control panel** in your browser (a page on your own computer only):
+
+1. **What the icons are for:** clients and projects, talents and hobbies, tidying up, decorating, or something else.
+2. **Which style**, with live previews on a light or dark desktop: Windows 11 or macOS, light, solid, dark, or
+   *auto* (follows your system's light/dark mode, and is suggested by default). Or **build your own style**
+   (shape, front colours, tab colour, how the logo is painted, logo size); it is saved for next time.
+3. **Your folders**, previewed with their own logos. Untick any you want left alone, then press **Start**.
+
+Without a browser Claude asks the same questions as a form or in chat. `f11 panel <folder>` opens the panel from a
+terminal, and **Start** in the **+** menu begins the same way.
 
 | Prompt | Example request |
 |---|---|
@@ -63,7 +69,8 @@ has an undo id.
 | `find_logos`, `brand_icon` | Icon from a project's own logo (SVG, PNG, PDF, AI) in its brand colour |
 | `plan_organize`, `execute_plan` | Sort loose files into named subfolders with icons (moves only after a plan) |
 | `undo`, `recent_changes` | Undo anything exactly |
-| `get_started`, `list_styles`, `save_style` | The questions before starting; styles, including your own |
+| `open_panel`, `panel_answers` | The control panel: purpose, style and live previews before starting |
+| `get_started`, `list_styles`, `save_style` | The same questions without a browser; styles, including your own |
 
 ## Build the extension yourself
 
