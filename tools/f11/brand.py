@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
 
-from . import convert, design
+from . import convert, design, macshape, styles
 from .paths import F11Error, data_home
 
 LOGO_TYPES = (".svg", ".png", ".jpg", ".jpeg", ".webp", ".pdf", ".ai")
@@ -116,19 +116,31 @@ def _tint(color: str, t: float) -> str:
     return "#%02X%02X%02X" % tuple(round(255 + (c - 255) * t) for c in (r, g, b))
 
 
-def folder_image(color: str, size: int, style: str = "light") -> Image.Image:
+def folder_image(color: str, size: int, style: str = "light", front_colors: list[str] | None = None) -> Image.Image:
+    """The Windows 11 folder in a brand colour. style: light (white front), solid, or dark (dark front)."""
     import resvg_py
     svg = design.compose(None, color, small=size <= 32)
-    if style == "light":
+    stops = None
+    if front_colors:
+        n = len(front_colors)
+        stops = [(0 if n == 1 else i / (n - 1), c) for i, c in enumerate(front_colors)]
+    elif style == "light":
+        stops = [(0, "#FFFFFF"), (1, _tint(color, 0.18))]
+    elif style == "dark":
+        stops = [(0, macshape.mix("#3C3C40", color, .12)), (1, macshape.mix("#242427", color, .07))]
+    if stops:
+        markup = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops)
         svg = re.sub(r'(<linearGradient id="f11-front"[^>]*>)\s*<stop[^>]*/>\s*<stop[^>]*/>',
-                     lambda m: m.group(1) + f'<stop stop-color="#FFFFFF"/>'
-                                            f'<stop offset="1" stop-color="{_tint(color, 0.18)}"/>', svg)
+                     lambda m: m.group(1) + markup, svg)
     png = resvg_py.svg_to_bytes(svg_string=svg, width=size, height=size)
     return Image.open(io.BytesIO(bytes(png))).convert("RGBA")
 
 
-def compose_icon(logo: Image.Image, color: str, size: int, style: str = "light") -> Image.Image:
-    base = folder_image(color, size, style)
+def compose_icon(logo: Image.Image, color: str, size: int, style: str = "light",
+                 front_colors: list[str] | None = None) -> Image.Image:
+    base = folder_image(color, size, style, front_colors)
+    if style == "dark" and not front_colors:
+        logo = macshape.lift_for_dark(logo)
     s = size / 256
     x0, y0, x1, y1 = 38 * s, 92 * s, 218 * s, 194 * s         # front face, with margins
     bw, bh = x1 - x0, y1 - y0
@@ -138,28 +150,65 @@ def compose_icon(logo: Image.Image, color: str, size: int, style: str = "light")
     return base
 
 
+def _one_color(img: Image.Image, color: str) -> Image.Image:
+    out = Image.new("RGBA", img.size, design.parse_color(color) + (255,))
+    out.putalpha(img.getchannel("A"))
+    return out
+
+
+def render(logo: Image.Image | None, color: str, style: "styles.Style", size: int) -> Image.Image:
+    """One icon image in a style (logo already painted the way the style wants)."""
+    tab = style.tab_color or color
+    if style.shape == "macos":
+        return macshape.compose(logo, tab, style.front, size, style.scale, style.front_colors or None)
+    if logo is None:
+        return folder_image(tab, size, style.front, style.front_colors or None)
+    return compose_icon(logo, tab, size, style.front, style.front_colors or None)
+
+
+def paint_logo(logo: Image.Image, style: "styles.Style") -> Image.Image:
+    if style.logo == "white":
+        return _one_color(logo, "#FFFFFF")
+    if style.logo == "one_color" and style.logo_color:
+        return _one_color(logo, style.logo_color)
+    return logo
+
+
+def save_icon(images: dict[int, Image.Image], key: str, kind: str = "brand") -> dict:
+    """Write the ICO (16-256 px) and, for a 1024 px image, a PNG that a Mac uses as is."""
+    out = data_home() / kind
+    out.mkdir(parents=True, exist_ok=True)
+    ico = out / f"{kind}-{key}.ico"
+    frames = [images.get(n) or max(images.items())[1].resize((n, n), Image.LANCZOS) for n in convert.SIZES]
+    frames[-1].save(ico, sizes=[(n, n) for n in convert.SIZES], append_images=frames[:-1])
+    biggest = max(images)
+    preview = out / f"{kind}-{key}.png"
+    images[biggest].save(preview)
+    import sys
+    icon = preview if biggest > 256 and sys.platform == "darwin" else ico
+    return {"ico": str(ico), "png": str(preview) if biggest > 256 else None, "preview": str(preview), "icon": str(icon)}
+
+
 def build(logo_path: str | Path, color: str | None = None, style: str = "light",
           crop=None, clear_background: bool = False, recolor: str | None = None) -> dict:
-    """Make the ICO (cached by content). Returns ico path, the colour used and a 256 px preview path."""
-    if style not in ("light", "solid"):
-        raise F11Error("style must be 'light' (white front, coloured tab) or 'solid' (all brand colour).")
+    """Make the icon (cached by content) in a style from styles.py ('light'/'solid' are the Windows 11 ones).
+
+    Returns ico, the file to apply ('icon': a 1024 px PNG for macOS shapes on a Mac, else the ICO),
+    a preview path and the colour used."""
+    st = styles.get(style)
     logo_path = Path(logo_path).expanduser().resolve()
     logo = load_logo(logo_path, tuple(crop) if crop else None, clear_background, recolor)
-    if style == "solid" and not recolor:                     # a white logo reads best on a solid colour
-        a = logo.getchannel("A")
-        logo = Image.new("RGBA", logo.size, (255, 255, 255, 255))
-        logo.putalpha(a)
+    if not recolor:
+        logo = paint_logo(logo, st)
     used = color or dominant_color(load_logo(logo_path, tuple(crop) if crop else None, clear_background))
     design.parse_color(used)
-    frames = [compose_icon(logo, used, n, style) for n in convert.SIZES]
-    key = hashlib.sha1(logo_path.read_bytes() + repr((used, style, crop, clear_background, recolor)).encode()).hexdigest()[:12]
-    out = data_home() / "brand"
-    out.mkdir(parents=True, exist_ok=True)
-    ico = out / f"brand-{key}.ico"
-    frames[-1].save(ico, sizes=[(n, n) for n in convert.SIZES], append_images=frames[:-1])
-    preview = out / f"brand-{key}.png"
-    frames[-1].save(preview)
-    return {"ico": str(ico), "preview": str(preview), "color": used}
+    key = hashlib.sha1(logo_path.read_bytes() + repr((used, st.public(), crop, clear_background, recolor)).encode()).hexdigest()[:12]
+    if st.shape == "macos":
+        images = {macshape.SIZE: render(logo, used, st, macshape.SIZE)}
+    else:
+        images = {n: render(logo, used, st, n) for n in convert.SIZES}
+    made = save_icon(images, key)
+    return {**made, "color": used, "style": st.name, "front": st.front}
 
 
 def find_logos(folder: str | Path, limit: int = 15) -> list[dict]:

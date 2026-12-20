@@ -133,7 +133,7 @@ def test_mcp_prompts_and_brand_tools():
     from f11 import mcp_server
     s = mcp_server.server
     names = {p.name for p in asyncio.run(s.list_prompts())}
-    assert names == {"tidy_folder", "folder_icon", "brand_project_folders"}
+    assert names == {"start", "tidy_folder", "folder_icon", "brand_project_folders"}
     text = asyncio.run(s.get_prompt("brand_project_folders", {"parent_folder": "D:/Work"})).messages[0].content.text
     assert "D:/Work" in text and "preview_only" in text
     tools = {t.name for t in asyncio.run(s.list_tools())}

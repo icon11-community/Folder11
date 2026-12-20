@@ -10,10 +10,15 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-from mcp.server.mcpserver import Image, MCPServer
-from mcp.types import ToolAnnotations
+import functools
+import hashlib
+from typing import Annotated, Any
 
-from . import brand, catalog, cli, convert, design, journal, lint, organize, pipeline, providers
+from mcp.server.mcpserver import AcceptedElicitation, Context, Elicit, ElicitationResult, Image, MCPServer, Resolve
+from mcp.types import ToolAnnotations
+from pydantic import Field, create_model
+
+from . import brand, catalog, cli, convert, design, intake, journal, lint, organize, pipeline, providers, styles
 from .paths import F11Error, repo_root
 
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
@@ -24,7 +29,10 @@ server = MCPServer(
     name="folder11",
     title="Folder11 icons",
     instructions=(
-        "Windows 11 style folder icons, on Windows and macOS. Typical flow to tidy a folder: plan_organize(folder) -> show the user "
+        "Folder icons on Windows and macOS. BEFORE any design or organizing work, call get_started: it asks the user what "
+        "the folders are for (clients, talents/hobbies, tidying, decorating, other) and which style (Windows 11 or macOS, "
+        "light/solid/dark, or their own custom style), then returns the next steps. Pass its style to brand_icon/design_icon. "
+        "Typical flow to tidy a folder: plan_organize(folder) -> show the user "
         "the plan -> execute_plan(plan_id) -> tell the user the journal id; undo(journal_id) reverts everything. "
         "To give one folder an icon: search_icons, then apply_icon. To make a new icon, call design_icon with "
         "a simple 24x24 emblem SVG you draw yourself. For a client/project folder, find_logos then brand_icon puts the "
@@ -71,14 +79,46 @@ def icon_preview(icon: str, size: int = 128) -> Image:
 
 @server.tool(annotations=WRITE)
 def design_icon(name: str, emblem_svg: str | None = None, text: str | None = None,
-                color: str | None = None, emblem_color: str | None = None, one_color: bool = True) -> dict:
+                color: str | None = None, emblem_color: str | None = None, one_color: bool = True,
+                style: str | None = None) -> dict:
     """Make a new folder icon. Give emblem_svg (a simple viewBox="0 0 24 24" vector, no images or text)
-    or text (1-3 characters). The folder shape comes from Folder11's template, so it always fits.
-    one_color=True paints the emblem in one colour that contrasts with the folder.
-    Returns the svg path to pass to apply_icon, plus lint results."""
+    or text (1-3 characters). one_color=True paints the emblem in one colour that contrasts with the folder.
+
+    style: leave empty for the classic Folder11 (Windows 11) SVG, which returns 'svg' (+ lint).
+    Or a style from list_styles / get_started (macos_light, macos_dark, macos_auto, windows11_solid, a custom one...),
+    which returns 'icon' (a 1024 px PNG on a Mac, else an ICO). Pass 'svg' or 'icon' to apply_icon."""
     emblem = emblem_svg or (design.text_emblem(text) if text else None)
-    made = design.save(name, emblem, color or design.DEFAULT_COLOR, emblem_color, recolor=one_color)
-    return {"name": made.name, "svg": made.svg, "small": made.small, "lint": lint.lint(Path(made.svg))}
+    if not style:
+        made = design.save(name, emblem, color or design.DEFAULT_COLOR, emblem_color, recolor=one_color)
+        return {"name": made.name, "svg": made.svg, "small": made.small, "lint": lint.lint(Path(made.svg))}
+    return _styled_design(name, emblem, color or design.DEFAULT_COLOR, emblem_color, one_color, style)
+
+
+def _styled_design(name, emblem, color, emblem_color, one_color, style) -> dict:
+    import io
+    import resvg_py
+    from PIL import Image as PILImage
+    from . import macshape, svgsafe
+    st = styles.get(style)
+    design.check_name(name)
+    logo = None
+    if emblem:
+        ink = emblem_color or ("#FFFFFF" if st.front in ("solid", "dark") else macshape.darken(color, .15))
+        root = svgsafe.clean_emblem(emblem)
+        if one_color:
+            design._recolor(root, ink)
+        import xml.etree.ElementTree as ET
+        svg = ET.tostring(root, encoding="unicode")
+        png = resvg_py.svg_to_bytes(svg_string=svg, width=900)
+        logo = PILImage.open(io.BytesIO(bytes(png))).convert("RGBA")
+        logo = logo.crop(logo.getchannel("A").getbbox() or (0, 0, logo.width, logo.height))
+        logo = brand.paint_logo(logo, st) if not one_color else logo
+    big = 1024 if st.shape == "macos" else 256
+    sizes = [big] if st.shape == "macos" else list(convert.SIZES)
+    images = {n: brand.render(logo, color, st, n) for n in sizes}
+    key = hashlib.sha1(repr((name, emblem, color, emblem_color, one_color, st.public())).encode()).hexdigest()[:12]
+    made = brand.save_icon(images, f"{name}-{key}", kind="design")
+    return {"name": name, "style": st.name, "front": st.front, **made}
 
 
 @server.tool(annotations=READ)
@@ -89,7 +129,7 @@ def lint_icon(svg_path: str) -> dict:
 
 @server.tool(annotations=WRITE)
 def apply_icon(folder: str, icon: str) -> dict:
-    """Set a folder's icon (catalog name, alias, .svg or .ico path). Returns a journal id for undo."""
+    """Set a folder's icon (catalog name, alias, or an .svg, .ico or .png path; on macOS a 1024 px PNG stays sharp). Returns a journal id for undo."""
     return _strip(cli.cmd_apply(_ns(folder=folder, icon=icon, force=False)))
 
 
@@ -145,21 +185,186 @@ def find_logos(folder: str, limit: int = 10) -> dict:
 
 
 @server.tool(annotations=WRITE)
-def brand_icon(folder: str, logo: str | None = None, color: str | None = None, style: str = "light",
+def brand_icon(folder: str, logo: str | None = None, color: str | None = None, style: str | None = None,
                crop: list[float] | None = None, clear_background: bool = False, recolor: str | None = None,
                preview_only: bool = False) -> dict:
     """Give a project folder an icon made from its own logo, on a folder in the brand colour.
 
     logo: a file path (default: best match from find_logos). color: #RRGGBB tab colour (default: from the logo).
-    style: "light" = white front, coloured tab, logo in its colours; "solid" = all brand colour, white logo.
+    style: a name from list_styles (the one get_started returned): windows11_light / windows11_solid
+    ("light"/"solid" still work), macos_light, macos_solid, macos_dark, macos_auto, or a custom style.
+    Empty = macos_auto on a Mac, windows11_light on Windows.
     crop: [left, top, right, bottom] fractions to cut a logo out of a bigger page. clear_background: drop a flat
     coloured background around the logo. recolor: paint a logo one colour (e.g. a white logo -> "#2E3338").
     preview_only: build it and return the preview path for icon_preview without changing the folder.
     The folder's own files are never touched; undo(journal_id) restores the previous icon."""
-    return _strip(cli.cmd_brand(_ns(folder=folder, logo=logo, color=color, style=style,
+    return _strip(cli.cmd_brand(_ns(folder=folder, logo=logo, color=color, style=style or styles.default_style(),
                                     crop=",".join(str(c) for c in crop) if crop else None,
                                     clear_background=clear_background, recolor=recolor,
                                     preview_only=preview_only, force=False)))
+
+
+# ---------------------------------------------------------------- styles and the questions before starting
+
+@server.tool(annotations=READ)
+def list_styles(lang: str = "en") -> dict:
+    """The icon styles: built-in (Windows 11 / macOS; light, solid, dark, auto) and the user's custom ones."""
+    return {"styles": styles.listing(intake.lang_of(lang)), "default": styles.default_style(),
+            "system_appearance": styles.system_appearance()}
+
+
+@server.tool(annotations=WRITE)
+def save_style(name: str, shape: str = "macos", front: str = "light", logo: str = "original",
+               tab_color: str | None = None, front_colors: list[str] | None = None,
+               logo_color: str | None = None, title: str | None = None, scale: float = .80) -> dict:
+    """Make a custom style the user designed, kept for next time (use its name as style=...).
+
+    shape: windows11 | macos. front: light | solid | dark. logo: original | white | one_color (needs logo_color).
+    tab_color: fixed tab colour (empty = each brand's colour). front_colors: 1-3 colours, top to bottom (a gradient).
+    scale: how much of the front the logo fills (0.2-1)."""
+    s = styles.save_custom(name, shape, front, logo, logo_color, tab_color, front_colors, title, scale)
+    return {"saved": s.public()}
+
+
+def _has_forms(ctx: Context) -> bool:
+    """Whether the app can show the user a form (MCP form elicitation)."""
+    caps = ctx.client_capabilities
+    e = caps.elicitation if caps is not None else None
+    return e is not None and (e.form is not None or e.url is None)
+
+
+def _choice(title: str, options: list[dict], default: str | None = None):
+    extra = {"oneOf": [{"const": o["value"], "title": o["title"]} for o in options]}
+    if default is None:
+        return (str, Field(title=title, json_schema_extra=extra))
+    return (str, Field(default=default, title=title, json_schema_extra=extra))
+
+
+def _text(title: str):
+    return (str, Field(default="", title=title))
+
+
+def _pick(value: str, options: list[dict], what: str) -> str:
+    allowed = {o["value"] for o in options}
+    if value not in allowed:
+        raise F11Error(f"Unknown {what} {value!r}; one of: {', '.join(sorted(allowed))}")
+    return value
+
+
+# Form schemas, built once per language and style list so a question renders the same on every round.
+@functools.lru_cache(maxsize=None)
+def _purpose_form(lang: str):
+    return create_model("PurposeAnswer", purpose=_choice(intake.t("q_purpose", lang), intake.purpose_choices(lang)),
+                        details=_text(intake.t("q_details", lang)))
+
+
+@functools.lru_cache(maxsize=None)
+def _style_form(lang: str, names: tuple):
+    return create_model("StyleAnswer", style=_choice(intake.t("q_style", lang), intake.style_choices(lang),
+                                                     styles.default_style()))
+
+
+@functools.lru_cache(maxsize=None)
+def _custom_form(lang: str):
+    opts = lambda d: [{"value": k, "title": v[lang]} for k, v in d.items()]
+    return create_model("CustomStyle",
+                        shape=_choice(intake.t("shape", lang), opts(intake.SHAPE_TITLES), "macos"),
+                        front=_choice(intake.t("front", lang), opts(intake.FRONT_TITLES), "light"),
+                        logo=_choice(intake.t("logo", lang), opts(intake.LOGO_TITLES), "original"),
+                        tab_color=_text(intake.t("tab_color", lang)),
+                        front_colors=_text(intake.t("front_colors", lang)),
+                        logo_color=_text(intake.t("logo_color", lang)),
+                        style_name=(str, Field(title=intake.t("style_name", lang))))
+
+
+def _ask_purpose(ctx: Context, purpose: str | None, style: str | None, lang: str):
+    if (purpose and style) or not _has_forms(ctx):
+        return None                                           # answered by the AI, or no forms: nothing to ask
+    lang = intake.lang_of(lang)
+    return Elicit(intake.t("q_purpose", lang), _purpose_form(lang))
+
+
+def _ask_style(ctx: Context, lang: str, first: Annotated[ElicitationResult[Any], Resolve(_ask_purpose)]):
+    if not isinstance(first, AcceptedElicitation) or first.data is None:
+        return None
+    lang = intake.lang_of(lang)
+    return Elicit(intake.t("q_style", lang), _style_form(lang, tuple(styles.all_styles())))
+
+
+def _ask_custom(ctx: Context, lang: str, chosen: Annotated[ElicitationResult[Any], Resolve(_ask_style)]):
+    if not isinstance(chosen, AcceptedElicitation) or chosen.data is None or chosen.data.style != intake.CUSTOM:
+        return None
+    lang = intake.lang_of(lang)
+    return Elicit(intake.t("q_custom", lang), _custom_form(lang))
+
+
+def _custom_from(answers: dict) -> styles.Style:
+    colors = [c.strip() for c in str(answers.get("front_colors") or "").split(",") if c.strip()]
+    return styles.save_custom(
+        name=(answers.get("style_name") or "").strip(),
+        shape=answers.get("shape") or "macos", front=answers.get("front") or "light",
+        logo=answers.get("logo") or "original", logo_color=(answers.get("logo_color") or "").strip() or None,
+        tab_color=(answers.get("tab_color") or "").strip() or None, front_colors=colors or None)
+
+
+def _answered(outcome) -> dict | None:
+    if isinstance(outcome, AcceptedElicitation) and outcome.data is not None:
+        return outcome.data.model_dump()
+    return None
+
+
+@server.tool(annotations=WRITE)
+async def get_started(ctx: Context, folder: str | None = None, lang: str = "ar", purpose: str | None = None,
+                      details: str = "", style: str | None = None, custom: dict | None = None, *,
+                      first: Annotated[ElicitationResult[Any], Resolve(_ask_purpose)],
+                      chosen: Annotated[ElicitationResult[Any], Resolve(_ask_style)],
+                      own: Annotated[ElicitationResult[Any], Resolve(_ask_custom)]) -> dict:
+    """Call this FIRST, before designing or organizing. It asks the user two things and returns the next steps:
+    1) what the folders are for: client (brand logos), talents (hobbies/skills), organize (tidy files),
+       decorate (a nice consistent look), other; 2) which style, or a custom one they design.
+
+    If the app can show forms, the user answers here. Otherwise the result has status "ask_user" with the
+    questions and options: ask them yourself, one at a time, offering those options, then call again with
+    purpose, details, style and (for style="custom") custom={"shape","front","logo","tab_color","front_colors",
+    "logo_color","style_name"}. lang: "ar" or "en" (the user's language)."""
+    lang = intake.lang_of(lang)
+    purposes, style_opts = intake.purpose_choices(lang), intake.style_choices(lang)
+
+    if purpose and style:                                     # answers given by the AI
+        _pick(purpose, purposes, "purpose")
+        _pick(style, style_opts, "style")
+        if style == intake.CUSTOM:
+            if not custom:
+                raise F11Error("style='custom' needs custom={shape, front, logo, style_name, ...}.")
+            style = _custom_from(custom).name
+        return {"status": "ready", **intake.plan(purpose, style, details, folder)}
+
+    if not _has_forms(ctx):
+        return {"status": "ask_user", "lang": lang, "folder": folder, "questions": intake.questions(lang),
+                "instructions": "Ask the user these questions now, one at a time, offering the listed options "
+                                "(they may also answer in their own words). Then call get_started again with "
+                                "purpose, details, style (and custom when style is 'custom')."}
+
+    a, b = _answered(first), _answered(chosen)
+    if a is None or b is None:
+        return {"status": "cancelled"}
+    purpose = _pick(a["purpose"], purposes, "purpose")
+    style = _pick(b["style"], style_opts, "style")
+    if style == intake.CUSTOM:
+        c = _answered(own)
+        if c is None:
+            return {"status": "cancelled"}
+        style = _custom_from(c).name
+    return {"status": "ready", **intake.plan(purpose, style, a.get("details") or "", folder)}
+
+
+@server.prompt(title="Start (asks what you need first)")
+def start(folder: str = "", language: str = "ar") -> str:
+    """Ask what the folders are for and which style, then do the work."""
+    where = f" for the folder {folder!r}" if folder else ""
+    return (f"Help me with folder icons{where}. First call get_started(lang={language!r}"
+            f"{', folder=' + repr(folder) if folder else ''}) so I can choose the purpose and the style, "
+            "then follow its next_steps. Show previews and wait for my OK before applying anything.")
 
 
 @server.prompt(title="Tidy a folder")

@@ -8,6 +8,14 @@ description: Design Windows 11 style folder icons, apply them to folders, and ti
 Requires `f11` on PATH (`uv tool install git+https://github.com/Mulhamx4/Folder11`, or `dist\f11\f11.exe`).
 Always add `--json`; every change returns a `journal` id that `f11 undo <id>` reverts exactly.
 
+## Before you start (MCP)
+Call `get_started` first. It asks the user what the folders are for (clients, talents/hobbies, tidying, decorating,
+other) and which style: Windows 11 or macOS, light / solid / dark, `macos_auto` (follows the Mac's light or dark
+setting), or a custom style they design (shape, front colours, tab colour, how the logo is painted). If the app has no
+forms it returns `status: "ask_user"` with the questions and options: ask them one at a time, then call it again
+with the answers. Pass the returned `style` to `brand_icon` / `design_icon` and follow `next_steps`.
+CLI: `f11 brand ... --style macos_light` (any name from `list_styles`).
+
 ## Tidy a folder
 1. `f11 auto "<folder>" --plan-only --json` → summarise the plan for the user.
 2. Unsorted files (`plan.skipped` with reason "no rule matched"): propose groups yourself, or rerun with `--ai <provider>`.

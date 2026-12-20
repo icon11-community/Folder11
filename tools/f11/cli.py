@@ -23,15 +23,35 @@ def _icon_dict(icon: catalog.Icon, score: float | None = None) -> dict:
 
 
 def resolve_ico(spec: str) -> tuple[Path, str]:
-    """ICON argument -> (ico file, human label). Accepts a catalog name/alias, an .svg or an .ico path."""
+    """ICON argument -> (icon file, human label). Accepts a catalog name/alias, an .svg, .ico or .png path.
+
+    On macOS a .png is used as is (Finder icons go up to 1024 px, an ICO stops at 256);
+    on Windows it is turned into a multi-size ICO first."""
     p = Path(spec).expanduser()
     if p.suffix.lower() == ".ico" and p.is_file():
         return p, p.name
+    if p.suffix.lower() == ".png" and p.is_file():
+        if sys.platform == "darwin":
+            return p, p.name
+        return _png_to_ico(p), p.name
     if p.suffix.lower() == ".svg" and p.is_file():
         return convert.cached_ico(p, None), p.name
     icon = catalog.get(spec)
     root = repo_root()
     return convert.cached_ico(icon.svg_path(root), icon.small_path(root), icon.name), icon.name
+
+
+def _png_to_ico(png: Path) -> Path:
+    from PIL import Image
+    from .paths import data_home
+    out = data_home() / "png"
+    out.mkdir(parents=True, exist_ok=True)
+    ico = out / f"png-{hashlib.sha1(png.read_bytes()).hexdigest()[:12]}.ico"
+    if not ico.exists():
+        img = Image.open(png).convert("RGBA")
+        frames = [img.resize((n, n), Image.LANCZOS) for n in convert.SIZES]
+        frames[-1].save(ico, sizes=[(n, n) for n in convert.SIZES], append_images=frames[:-1])
+    return ico
 
 
 def _key(ico: Path) -> str:
@@ -201,11 +221,11 @@ def cmd_brand(a) -> dict:
             raise F11Error(f"No logo found in {a.folder}; pass one with --logo.")
         logo = found[0]["path"]
     made = brand.build(logo, a.color, a.style, _crop(a.crop), a.clear_background, a.recolor)
-    out = {"folder": a.folder, "logo": logo, "color": made["color"], "ico": made["ico"], "preview": made["preview"]}
+    out = {"folder": a.folder, "logo": logo, "color": made["color"], "style": made["style"], "ico": made["ico"], "icon": made["icon"], "preview": made["preview"]}
     if a.preview_only:
         out["_text"] = f"Preview: {made['preview']}\n  logo:  {logo}\n  color: {made['color']}\nNothing applied."
         return out
-    applied = cmd_apply(argparse.Namespace(folder=a.folder, icon=made["ico"], force=a.force))
+    applied = cmd_apply(argparse.Namespace(folder=a.folder, icon=made["icon"], force=a.force))
     out["journal"] = applied["journal"]
     out["_text"] = (f"Brand icon on {applied['folder']}\n  logo:  {logo}\n  color: {made['color']}\n"
                     f"Undo with: f11 undo {applied['journal']}")
@@ -372,8 +392,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("folder")
     s.add_argument("--logo", help="logo file (svg, png, jpg, pdf, ai); default: best match from 'f11 logos'")
     s.add_argument("--color", help="tab colour, #RRGGBB; default: taken from the logo")
-    s.add_argument("--style", choices=["light", "solid"], default="light",
-                   help="light: white front + coloured tab, logo in its colours (default); solid: all brand colour, white logo")
+    s.add_argument("--style", default="light",
+                   help="light (Windows 11, white front + coloured tab, default), solid, or any style from "
+                        "`f11 styles`: macos_light, macos_solid, macos_dark, macos_auto, or a custom one")
     s.add_argument("--crop", help="cut the logo out of a bigger page: left,top,right,bottom as fractions 0-1")
     s.add_argument("--clear-background", action="store_true", help="remove a flat coloured background around the logo")
     s.add_argument("--recolor", help="paint the whole logo one colour, e.g. a white logo made dark: #2E3338")
@@ -436,7 +457,7 @@ def main(argv: list[str] | None = None) -> int:
     text = result.pop("_text", "")
     if args.json:
         print(json.dumps({"ok": True, **result}, ensure_ascii=False, indent=1))
-    else:
+    elif text:                                   # `f11 mcp` returns no text: stdout must stay pure JSON-RPC
         print(text)
     return 0
 

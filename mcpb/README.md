@@ -39,6 +39,11 @@ the folder, and undo restores the previous icon exactly. Undo a change on the sy
 
 Just ask, in English or Arabic, or pick one of the ready prompts from the **+** menu:
 
+Claude first asks two short questions (a form, or in chat): **what the icons are for** — clients and projects,
+talents and hobbies, tidying up, decorating, or something else — and **which style**: Windows 11 or macOS, light,
+solid, dark, *auto* (follows your Mac's light/dark setting), or **your own style** (shape, colours, how the logo is
+painted), which is saved for next time. Pick **Start** from the **+** menu to begin that way.
+
 | Prompt | Example request |
 |---|---|
 | **Tidy a folder** | "Tidy my Downloads folder" · «رتب مجلد التنزيلات» |
@@ -56,6 +61,7 @@ has an undo id.
 | `find_logos`, `brand_icon` | Icon from a project's own logo (SVG, PNG, PDF, AI) in its brand colour |
 | `plan_organize`, `execute_plan` | Sort loose files into named subfolders with icons (moves only after a plan) |
 | `undo`, `recent_changes` | Undo anything exactly |
+| `get_started`, `list_styles`, `save_style` | The questions before starting; styles, including your own |
 
 ## Build the extension yourself
 

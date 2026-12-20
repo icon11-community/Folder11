@@ -79,7 +79,12 @@ Install steps: [mcpb/README.md](../../mcpb/README.md). With `f11` already on PAT
 { "mcpServers": { "folder11": { "command": "f11", "args": ["mcp"] } } }
 ```
 
-Tools: `search_icons`, `icon_preview`, `design_icon`, `lint_icon`, `apply_icon`, `reset_icon`, `folder_status`,
+Before any work the AI calls `get_started`, which asks what the folders are for and which style (a form when the app
+supports MCP elicitation, otherwise the AI asks in chat). Styles: `windows11_light`, `windows11_solid`, `macos_light`,
+`macos_solid`, `macos_dark`, `macos_auto`, and custom ones saved with `save_style` (kept in `<F11_HOME>/styles`).
+macOS styles give a 1024 px PNG, which `apply_icon` uses as is on a Mac.
+
+Tools: `get_started`, `list_styles`, `save_style`, `search_icons`, `icon_preview`, `design_icon`, `lint_icon`, `apply_icon`, `reset_icon`, `folder_status`,
 `find_logos`, `brand_icon`, `plan_organize`, `execute_plan`, `undo`, `recent_changes`. Prompts: `tidy_folder`,
 `folder_icon`, `brand_project_folders`. The connected AI can draw emblems and group files itself
 (`design_icon(emblem_svg=...)`, `plan_organize(groups=[...])`), so no API key is needed on the machine.
