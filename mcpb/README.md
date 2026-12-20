@@ -42,7 +42,9 @@ Just ask, in English or Arabic, or pick one of the ready prompts from the **+** 
 Claude first asks two short questions (a form, or in chat): **what the icons are for** — clients and projects,
 talents and hobbies, tidying up, decorating, or something else — and **which style**: Windows 11 or macOS, light,
 solid, dark, *auto* (follows your Mac's light/dark setting), or **your own style** (shape, colours, how the logo is
-painted), which is saved for next time. Pick **Start** from the **+** menu to begin that way.
+painted), which is saved for next time. Pick **Start** from the **+** menu to begin that way. Where a browser is available Claude opens a small **control panel**
+instead: a local page with live previews of every style on a light or dark desktop, the style that matches your
+system already suggested, and your folders previewed with their own logos (`f11 panel <folder>` opens it too).
 
 | Prompt | Example request |
 |---|---|

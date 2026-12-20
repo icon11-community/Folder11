@@ -9,7 +9,9 @@ Requires `f11` on PATH (`uv tool install git+https://github.com/Mulhamx4/Folder1
 Always add `--json`; every change returns a `journal` id that `f11 undo <id>` reverts exactly.
 
 ## Before you start (MCP)
-Call `get_started` first. It asks the user what the folders are for (clients, talents/hobbies, tidying, decorating,
+Prefer `open_panel(folder)`: a local page (127.0.0.1) with the questions, every style with live previews
+(the system's light/dark style is suggested), a custom-style builder and the subfolders previewed with their own logos.
+Then `panel_answers(panel_id)` until `status` is `ready`. CLI: `f11 panel "<folder>"`. Without a browser, call `get_started`. It asks the user what the folders are for (clients, talents/hobbies, tidying, decorating,
 other) and which style: Windows 11 or macOS, light / solid / dark, `macos_auto` (follows the Mac's light or dark
 setting), or a custom style they design (shape, front colours, tab colour, how the logo is painted). If the app has no
 forms it returns `status: "ask_user"` with the questions and options: ask them one at a time, then call it again

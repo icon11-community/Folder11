@@ -308,6 +308,21 @@ def cmd_mcp(a) -> dict:
     return {"_text": ""}
 
 
+def cmd_panel(a) -> dict:
+    """Open the control panel in the browser and wait for the choices (Ctrl+C to stop)."""
+    from . import panel
+    opened = panel.open_panel(a.folder, a.lang, browser=not a.no_browser)
+    print(f"Folder11 panel: {opened['url']}", file=sys.stderr, flush=True)
+    try:
+        while True:
+            out = panel.wait(opened["panel_id"], 3600)
+            if out.get("status") != "waiting":
+                break
+    finally:
+        panel.stop()
+    return {**out, "_text": json.dumps(out, ensure_ascii=False, indent=1)}
+
+
 def cmd_shell(a) -> dict:
     from . import shellmenu
     if a.action == "install":
@@ -428,6 +443,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("mcp", parents=[common], help="run the MCP server on stdio (for Claude Desktop, Cursor, ...)")
     s.set_defaults(func=cmd_mcp)
+
+    s = sub.add_parser("panel", parents=[common], help="open the local control panel: purpose, style and live previews")
+    s.add_argument("folder", nargs="?")
+    s.add_argument("--lang", default="ar")
+    s.add_argument("--no-browser", action="store_true", help="only print the link")
+    s.set_defaults(func=cmd_panel)
 
     s = sub.add_parser("shell", parents=[common], help="add or remove the Explorer right-click menu")
     s.add_argument("action", choices=["install", "uninstall"])

@@ -79,6 +79,8 @@ Install steps: [mcpb/README.md](../../mcpb/README.md). With `f11` already on PAT
 { "mcpServers": { "folder11": { "command": "f11", "args": ["mcp"] } } }
 ```
 
+`open_panel` / `f11 panel <folder>` opens a local control panel (127.0.0.1, one-time token) with the same questions,
+live previews and the system's light/dark style suggested; `panel_answers` returns the choices.
 Before any work the AI calls `get_started`, which asks what the folders are for and which style (a form when the app
 supports MCP elicitation, otherwise the AI asks in chat). Styles: `windows11_light`, `windows11_solid`, `macos_light`,
 `macos_solid`, `macos_dark`, `macos_auto`, and custom ones saved with `save_style` (kept in `<F11_HOME>/styles`).

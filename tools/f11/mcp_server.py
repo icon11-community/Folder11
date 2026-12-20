@@ -18,7 +18,7 @@ from mcp.server.mcpserver import AcceptedElicitation, Context, Elicit, Elicitati
 from mcp.types import ToolAnnotations
 from pydantic import Field, create_model
 
-from . import brand, catalog, cli, convert, design, intake, journal, lint, organize, pipeline, providers, styles
+from . import brand, catalog, cli, convert, design, intake, journal, lint, organize, panel, pipeline, providers, styles
 from .paths import F11Error, repo_root
 
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
@@ -29,9 +29,11 @@ server = MCPServer(
     name="folder11",
     title="Folder11 icons",
     instructions=(
-        "Folder icons on Windows and macOS. BEFORE any design or organizing work, call get_started: it asks the user what "
-        "the folders are for (clients, talents/hobbies, tidying, decorating, other) and which style (Windows 11 or macOS, "
-        "light/solid/dark, or their own custom style), then returns the next steps. Pass its style to brand_icon/design_icon. "
+        "Folder icons on Windows and macOS. BEFORE any design or organizing work, ask the user what the folders are for "
+        "(clients, talents/hobbies, tidying, decorating, other) and which style (Windows 11 or macOS, light/solid/dark/auto, "
+        "or their own). Best: open_panel(folder) opens a local page with those questions and live previews (the system's "
+        "light/dark look is suggested); then call panel_answers(panel_id) until status is 'ready'. Without a browser, use "
+        "get_started. Both return next_steps; pass their style to brand_icon/design_icon. "
         "Typical flow to tidy a folder: plan_organize(folder) -> show the user "
         "the plan -> execute_plan(plan_id) -> tell the user the journal id; undo(journal_id) reverts everything. "
         "To give one folder an icon: search_icons, then apply_icon. To make a new icon, call design_icon with "
@@ -358,12 +360,30 @@ async def get_started(ctx: Context, folder: str | None = None, lang: str = "ar",
     return {"status": "ready", **intake.plan(purpose, style, a.get("details") or "", folder)}
 
 
+@server.tool(annotations=WRITE)
+def open_panel(folder: str | None = None, lang: str = "ar", open_browser: bool = True) -> dict:
+    """Open the control panel: a local web page (127.0.0.1 only) where the user picks what the folders are for and a
+    style with live previews, or builds their own style; the style matching this computer's light/dark setting is
+    suggested. folder: the parent folder (its subfolders are listed for previews with their own logos).
+    Tell the user the page opened (give the url in case it didn't), then call panel_answers(panel_id)."""
+    return panel.open_panel(folder, intake.lang_of(lang), open_browser)
+
+
+@server.tool(annotations=READ)
+async def panel_answers(panel_id: str, wait_seconds: float = 45) -> dict:
+    """The user's choices from the panel: status 'waiting' until they press Start, then 'ready' with purpose, style,
+    next_steps (and only_folders if they unticked some). Waits up to wait_seconds (max 120) for them."""
+    import anyio
+    return await anyio.to_thread.run_sync(panel.wait, panel_id, min(max(wait_seconds, 0), 120))
+
+
 @server.prompt(title="Start (asks what you need first)")
 def start(folder: str = "", language: str = "ar") -> str:
     """Ask what the folders are for and which style, then do the work."""
     where = f" for the folder {folder!r}" if folder else ""
     return (f"Help me with folder icons{where}. First call get_started(lang={language!r}"
-            f"{', folder=' + repr(folder) if folder else ''}) so I can choose the purpose and the style, "
+            f"{', folder=' + repr(folder) if folder else ''}) — or open_panel if a browser is available — so I can "
+            "choose the purpose and the style, "
             "then follow its next_steps. Show previews and wait for my OK before applying anything.")
 
 

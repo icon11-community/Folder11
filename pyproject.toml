@@ -33,7 +33,7 @@ package-dir = { "" = "tools" }
 where = ["tools"]
 
 [tool.setuptools.package-data]
-f11 = ["data/*.json"]
+f11 = ["data/*.json", "data/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

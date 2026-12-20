@@ -21,6 +21,8 @@
     }
   },
   "tools": [
+    { "name": "open_panel", "description": "Open a local control panel: purpose, style and live previews (system light/dark suggested)" },
+    { "name": "panel_answers", "description": "The choices made in the control panel" },
     { "name": "get_started", "description": "Ask what the folders are for and which style (or a custom one) before starting" },
     { "name": "list_styles", "description": "Icon styles: Windows 11 or macOS, light, solid, dark, auto, and custom ones" },
     { "name": "save_style", "description": "Save a custom style the user designed" },

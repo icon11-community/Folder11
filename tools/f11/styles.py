@@ -44,6 +44,10 @@ BUILTIN: dict[str, Style] = {s.name: s for s in (
           "windows11", "light"),
     Style("windows11_solid", "Windows 11 — all brand colour, white logo", "ويندوز 11 — المجلد كله بلون العلامة وشعار أبيض",
           "windows11", "solid", "white"),
+    Style("windows11_dark", "Windows 11 dark — dark front, brand-colour tab", "ويندوز 11 داكن — واجهة داكنة ولسان بلون العلامة",
+          "windows11", "dark"),
+    Style("windows11_auto", "Windows 11 — follows this PC's light/dark setting now", "ويندوز 11 — يتبع وضع الجهاز (فاتح/داكن) الحالي",
+          "windows11", "auto"),
     Style("macos_light", "macOS — white front, brand-colour tab", "ماك — واجهة بيضاء ولسان بلون العلامة",
           "macos", "light"),
     Style("macos_solid", "macOS — all brand colour", "ماك — المجلد كله بلون العلامة",
@@ -57,7 +61,15 @@ ALIASES = {"light": "windows11_light", "solid": "windows11_solid"}   # the older
 
 
 def system_appearance() -> str:
-    """'dark' or 'light' for this Mac; 'light' elsewhere."""
+    """'dark' or 'light': the Mac's appearance, or Windows' app theme; 'light' when unknown."""
+    if sys.platform == "win32":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as k:
+                return "light" if winreg.QueryValueEx(k, "AppsUseLightTheme")[0] else "dark"
+        except OSError:
+            return "light"
     if sys.platform != "darwin":
         return "light"
     try:
@@ -68,7 +80,18 @@ def system_appearance() -> str:
 
 
 def default_style() -> str:
-    return "macos_auto" if sys.platform == "darwin" else "windows11_light"
+    """The style suggested by default: this system's folder shape, following its light/dark setting."""
+    return "macos_auto" if sys.platform == "darwin" else "windows11_auto"
+
+
+def suggestion(lang: str = "en") -> dict:
+    """The suggested style, what it resolves to right now, and why (for people and AIs)."""
+    mode = system_appearance()
+    shape = "macos" if sys.platform == "darwin" else "windows11"
+    why = {("ar", "dark"): "جهازك على الوضع الداكن", ("ar", "light"): "جهازك على الوضع الفاتح",
+           ("en", "dark"): "this computer uses dark mode", ("en", "light"): "this computer uses light mode"}
+    return {"style": default_style(), "resolves_to": f"{shape}_{mode}", "appearance": mode,
+            "reason": why[("ar" if lang == "ar" else "en", mode)]}
 
 
 def _dir():
@@ -150,6 +173,6 @@ def listing(lang: str = "en") -> list[dict]:
         title = s.title_ar if lang == "ar" else s.title_en
         row = {"name": s.name, "title": title, "shape": s.shape, "front": s.front, "logo": s.logo, "custom": s.custom}
         if s.front == "auto":
-            row["resolves_to"] = f"macos_{system_appearance()}"
+            row["resolves_to"] = f"{s.shape}_{system_appearance()}"
         out.append(row)
     return out

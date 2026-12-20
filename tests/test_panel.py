@@ -1,0 +1,101 @@
+"""The local control panel: token and host checks, previews, answers, and the MCP tools."""
+
+import json
+import urllib.error
+import urllib.request
+
+import pytest
+from PIL import Image
+import io
+
+from f11 import panel, styles
+
+LOGO_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">'
+            '<circle cx="30" cy="30" r="25" fill="#C8102E"/></svg>')
+
+
+@pytest.fixture
+def opened(tmp_path):
+    for name in ("Bank", "Cafe"):
+        (tmp_path / name).mkdir()
+    (tmp_path / "Bank" / "logo.svg").write_text(LOGO_SVG)
+    out = panel.open_panel(str(tmp_path), "ar", browser=False)
+    yield out
+    panel.stop()
+
+
+def _get(url, headers=None):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {})) as r:
+        return r.status, r.headers.get("Content-Type"), r.read()
+
+
+def _post(url, data):
+    req = urllib.request.Request(url, json.dumps(data).encode(), {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+
+
+def test_needs_the_token_and_a_local_host(opened):
+    base = opened["url"].split("?")[0]
+    with pytest.raises(urllib.error.HTTPError) as e:
+        _get(base + "?t=wrong")
+    assert e.value.code == 403
+    with pytest.raises(urllib.error.HTTPError) as e:
+        _get(opened["url"], {"Host": "evil.example"})
+    assert e.value.code == 403
+    code, ctype, body = _get(opened["url"])
+    assert code == 200 and "text/html" in ctype and b"/api/preview" in body
+
+
+def test_info_suggests_the_system_style_and_lists_folders(opened):
+    url = opened["url"].replace("/?", "/api/info?")
+    info = json.loads(_get(url)[2])
+    assert info["suggested"]["style"] == styles.default_style()
+    assert info["folders"] == ["Bank", "Cafe"] and len(info["purposes"]) == 5
+
+
+def test_previews_for_styles_custom_and_a_folder_logo(opened):
+    base = opened["url"].replace("/?", "/api/preview?")
+    for q in ("&style=macos_light", "&style=windows11_dark", "&style=custom&shape=macos&front=solid&front_colors=%23F07AA3,%23E0B84C",
+              "&style=macos_light&folder=0", "&style=windows11_light&folder=1"):
+        code, ctype, body = _get(base + q)
+        assert code == 200 and ctype == "image/png"
+        assert Image.open(io.BytesIO(body)).size == (256, 256)
+    with pytest.raises(urllib.error.HTTPError) as e:
+        _get(base + "&style=custom&tab_color=notacolour")
+    assert e.value.code == 400
+
+
+def test_submit_returns_the_plan(opened):
+    url = opened["url"].replace("/?", "/api/submit?")
+    code, out = _post(url, {"purpose": "nope", "style": "macos_light"})
+    assert code == 400
+    assert panel.answers(opened["panel_id"])["status"] == "waiting"
+    code, out = _post(url, {"purpose": "client", "style": "custom", "folders": [1],
+                            "custom": {"style_name": "panel_test", "shape": "windows11", "front": "dark", "front_colors": "#222831"}})
+    assert code == 200 and out["style"] == "panel_test" and out["only_folders"] == ["Cafe"]
+    got = panel.wait(opened["panel_id"], 1)
+    assert got["status"] == "ready" and got["purpose"] == "client"
+    assert styles.get("panel_test").front_colors == ["#222831"]
+
+
+def test_mcp_tools():
+    pytest.importorskip("mcp")
+    import asyncio
+    from mcp import Client
+    from f11 import mcp_server
+
+    async def run():
+        async with Client(mcp_server.server) as c:
+            res = await c.call_tool("open_panel", {"open_browser": False, "lang": "en"})
+            opened = json.loads(res.content[0].text)
+            res = await c.call_tool("panel_answers", {"panel_id": opened["panel_id"], "wait_seconds": 0})
+            return opened, json.loads(res.content[0].text)
+    try:
+        opened, ans = asyncio.run(run())
+    finally:
+        panel.stop()
+    assert opened["url"].startswith("http://127.0.0.1:") and ans["status"] == "waiting"
