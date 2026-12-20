@@ -129,5 +129,5 @@ def test_styled_design_icon():
 
 def test_list_styles_tool():
     out = _call("list_styles", {"lang": "ar"})
-    assert out["default"] in ("macos_auto", "windows11_light")
+    assert out["default"] == styles.default_style() and out["default"].endswith("_auto")
     assert any(s["name"] == "macos_dark" for s in out["styles"])
