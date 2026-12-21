@@ -12,7 +12,8 @@ Built so that **any AI** can drive it: every command speaks `--json`, there is a
 As a command-line tool:
 
 ```powershell
-uv tool install git+https://github.com/Mulhamx4/Folder11    # icons download once on first use
+curl -LsSf https://raw.githubusercontent.com/Mulhamx4/Folder11/main/install.sh | sh   # Mac/Linux: f11 + Claude setup
+uv tool install git+https://github.com/Mulhamx4/Folder11    # just the tool; `f11 setup` connects Claude
 # or from a checkout:  uv tool install -e ".[all]"
 f11 --version
 ```

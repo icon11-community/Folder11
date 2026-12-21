@@ -18,19 +18,32 @@ Folder11 is Windows 11-like custom directory icon. See [Folder11-ico](https://gi
 Give folders icons, make icons from each client's logo, or tidy a folder, on **Windows and macOS**, just by asking
 Claude in English or Arabic. Nothing inside your folders is edited, and every change can be undone.
 
-**Install** (needs [uv](https://docs.astral.sh/uv/); Mac: `brew install uv`):
+**Install with one line.** It sets up everything (uv included) and connects Folder11 to Claude Code and
+Claude Desktop. Run it again any time to update.
+
+Mac (Terminal):
 
 ```bash
-claude mcp add folder11 --scope user -- uvx --from git+https://github.com/Mulhamx4/Folder11 f11 mcp
+curl -LsSf https://raw.githubusercontent.com/Mulhamx4/Folder11/main/install.sh | sh
 ```
 
-**Use it:** open a new chat and ask, for example *"Make icons from each client's logo in ~/Clients"* or
-«سوّ أيقونات لمجلدات عملائي». Before any work Claude opens a small **control panel** in your browser:
+Windows (PowerShell):
 
-1. pick what the icons are for: clients, talents and hobbies, tidying, decorating, or something else;
-2. pick a style while watching live previews on a light or dark desktop. The style that matches your system's
+```powershell
+irm https://raw.githubusercontent.com/Mulhamx4/Folder11/main/install.ps1 | iex
+```
+
+Or **one file** for Claude Desktop: download the `.mcpb` from the [releases page](https://github.com/Mulhamx4/Folder11/releases)
+and double-click it.
+
+**Use it with a few words.** Open a new chat and say *"folder icons"* or «أيقونات لمجلداتي». A small **control
+panel** opens in your browser:
+
+1. choose the folder (your system's folder window, or browse on the page);
+2. pick what the icons are for: clients, talents and hobbies, tidying, decorating, or something else;
+3. pick a style while watching live previews on a light or dark desktop. The style that matches your system's
    light or dark mode is already suggested, or build your own style (shape, colours, logo) and keep it;
-3. preview your real folders with their own logos and untick any you want left alone, then press **Start**.
+4. see your folders in that style with their own logos, untick any you want left alone, and press **Start**.
 
 Claude then shows the icons and waits for your OK before applying anything. Say "undo that" to go back.
 

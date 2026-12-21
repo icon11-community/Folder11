@@ -29,7 +29,10 @@ server = MCPServer(
     name="folder11",
     title="Folder11 icons",
     instructions=(
-        "Folder icons on Windows and macOS. BEFORE any design or organizing work, ask the user what the folders are for "
+        "Folder icons on Windows and macOS. A few words are enough to start: when the user mentions folder icons, "
+        "folders, a folder's look, client/brand logos on folders, or tidying a folder (e.g. 'folder icons', "
+        "'icons for my folders', 'أيقونات', 'أيقونات لمجلداتي', 'رتب مجلداتي', 'مجلدات العملاء'), call open_panel "
+        "straight away, with no questions in chat first. BEFORE any design or organizing work, ask the user what the folders are for "
         "(clients, talents/hobbies, tidying, decorating, other) and which style (Windows 11 or macOS, light/solid/dark/auto, "
         "or their own). Best: call open_panel right away (with folder only if the user already named one; never ask them to "
         "type a path: they choose the folder on the page). It opens a local page with those questions, the folder picker "
@@ -364,7 +367,9 @@ async def get_started(ctx: Context, folder: str | None = None, lang: str = "ar",
 
 @server.tool(annotations=WRITE)
 def open_panel(folder: str | None = None, lang: str = "ar", open_browser: bool = True) -> dict:
-    """Open the control panel: a local web page (127.0.0.1 only) where the user picks what the folders are for and a
+    """START HERE for anything about folder icons or tidying folders, even a short request such as "folder icons",
+    «أيقونات», «أيقونات لمجلداتي» or «رتب مجلداتي». lang: the user's language ("ar" or "en").
+    Opens the control panel: a local web page (127.0.0.1 only) where the user picks what the folders are for and a
     style with live previews, or builds their own style; the style matching this computer's light/dark setting is
     suggested. The user chooses the folder on the page (the system's folder window or a browser on the page), so
     pass folder only if they already named one, and do not ask them for a path. Its subfolders are shown in the

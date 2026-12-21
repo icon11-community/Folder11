@@ -5,13 +5,18 @@ client's logo** on Windows and macOS. Nothing inside your folders is edited, and
 
 ## Install — pick one
 
-### 1. Claude Code: one command (needs [uv](https://docs.astral.sh/uv/); Mac: `brew install uv`)
+### 1. One line: Claude Code and Claude Desktop together (recommended)
 
-```bash
-claude mcp add folder11 --scope user -- uvx --from git+https://github.com/Mulhamx4/Folder11 f11 mcp
-```
+Mac (Terminal): `curl -LsSf https://raw.githubusercontent.com/Mulhamx4/Folder11/main/install.sh | sh`
 
-Then open a new chat. `--scope user` makes it available in every project.
+Windows (PowerShell): `irm https://raw.githubusercontent.com/Mulhamx4/Folder11/main/install.ps1 | iex`
+
+It installs [uv](https://docs.astral.sh/uv/) if needed, installs `f11`, and runs `f11 setup`, which adds Folder11
+to Claude Code (every project) and to Claude Desktop's config (a `.bak` copy is kept). Restart Claude Desktop once,
+then open a new chat and say *"folder icons"* or «أيقونات لمجلداتي». Run the line again to update;
+`f11 setup --remove` disconnects it.
+
+Already have uv? `claude mcp add folder11 --scope user -- uvx --from git+https://github.com/Mulhamx4/Folder11 f11 mcp`
 
 ### 2. Claude Desktop: one click (no Python needed)
 
@@ -19,7 +24,7 @@ Then open a new chat. `--scope user` makes it available in every project.
    **Windows:** `folder11-<version>.mcpb` · **Mac (Apple silicon, M1 and later):** `folder11-<version>-macos.mcpb`.
 2. Double-click it (or drag it into **Claude Desktop → Settings → Extensions**) and press **Install**.
 
-No release yet, or an Intel Mac? Use option 1 or 3, or build it yourself (below).
+Intel Mac: use option 1 or 3, or build it yourself (below).
 
 ### 3. Any other MCP app (Cursor, Windsurf, VS Code, ...)
 

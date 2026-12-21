@@ -323,6 +323,16 @@ def cmd_panel(a) -> dict:
     return {**out, "_text": json.dumps(out, ensure_ascii=False, indent=1)}
 
 
+def cmd_setup(a) -> dict:
+    from . import setup
+    out = setup.run(code=not a.no_code, desktop=not a.no_desktop, remove=a.remove)
+    lines = [*out["results"]]
+    if not a.remove:
+        lines += ["", "Open a new chat and say, for example:", "  «سو أيقونات لمجلداتي»  or  \"folder icons\"",
+                  "Folder11 opens a small page to choose the folder, the purpose and the style."]
+    return {**out, "_text": "\n".join(lines)}
+
+
 def cmd_shell(a) -> dict:
     from . import shellmenu
     if a.action == "install":
@@ -443,6 +453,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("mcp", parents=[common], help="run the MCP server on stdio (for Claude Desktop, Cursor, ...)")
     s.set_defaults(func=cmd_mcp)
+
+    s = sub.add_parser("setup", parents=[common], help="connect Folder11 to Claude Code and Claude Desktop")
+    s.add_argument("--remove", action="store_true", help="disconnect it again")
+    s.add_argument("--no-code", action="store_true", help="leave Claude Code alone")
+    s.add_argument("--no-desktop", action="store_true", help="leave Claude Desktop alone")
+    s.set_defaults(func=cmd_setup)
 
     s = sub.add_parser("panel", parents=[common], help="open the local control panel: purpose, style and live previews")
     s.add_argument("folder", nargs="?")
