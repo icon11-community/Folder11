@@ -99,3 +99,45 @@ def test_mcp_tools():
     finally:
         panel.stop()
     assert opened["url"].startswith("http://127.0.0.1:") and ans["status"] == "waiting"
+
+
+def test_choose_the_folder_on_the_page(tmp_path, monkeypatch):
+    (tmp_path / "Clients" / "Bank").mkdir(parents=True)
+    (tmp_path / "Clients" / "Bank" / "logo.svg").write_text(LOGO_SVG)
+    (tmp_path / "Clients" / "Plain").mkdir()
+    opened = panel.open_panel(None, "en", browser=False)
+    try:
+        api = opened["url"].replace("/?", "/api/{}?")
+        info = json.loads(_get(api.format("info"))[2])
+        assert info["folder"] is None and info["folders"] == []
+        code, out = _post(api.format("submit"), {"purpose": "client", "style": "macos_light"})
+        assert code == 400 and "folder" in out["error"].lower()
+
+        listing = json.loads(_get(api.format("browse") + "&path=" + str(tmp_path).replace(" ", "%20"))[2])
+        assert [d["name"] for d in listing["dirs"]] == ["Clients"] and listing["places"]
+
+        code, info = _post(api.format("folder"), {"path": str(tmp_path / "Clients")})
+        assert code == 200 and info["folders"] == ["Bank", "Plain"] and info["folder_name"] == "Clients"
+        assert json.loads(_get(api.format("folder_info") + "&folder=0")[2])["logo"] == "logo.svg"
+        plain = json.loads(_get(api.format("folder_info") + "&folder=1")[2])
+        assert plain["logo"] is None and plain["color"] is None
+        assert _get(api.format("preview") + "&style=macos_dark&folder=1&size=128")[0] == 200
+
+        code, out = _post(api.format("folder"), {"path": "relative/path"})
+        assert code == 400
+
+        monkeypatch.setattr(panel, "native_pick", lambda prompt: str(tmp_path / "Clients" / "Bank"))
+        code, info = _post(api.format("pick"), {})
+        assert code == 200 and info["folder_name"] == "Bank"
+        monkeypatch.setattr(panel, "native_pick", lambda prompt: None)
+        assert _post(api.format("pick"), {})[1] == {"cancelled": True}
+
+        req = urllib.request.Request(api.format("folder"), b"path=/", {"Content-Type": "application/x-www-form-urlencoded"})
+        with pytest.raises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(req)
+        assert e.value.code == 415
+
+        code, out = _post(api.format("submit"), {"purpose": "talents", "style": "macos_light"})
+        assert code == 200 and out["folder"].endswith("Bank")
+    finally:
+        panel.stop()

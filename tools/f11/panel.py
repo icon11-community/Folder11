@@ -12,7 +12,11 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import secrets
+import shutil
+import subprocess
+import sys
 import threading
 import time
 import unicodedata
@@ -29,6 +33,7 @@ from .paths import F11Error, data_home
 
 PAGE = Path(__file__).with_name("data") / "panel.html"
 PREVIEW = 256
+SIZES = (96, 128, 256, 512)                            # preview sizes the page may ask for
 SAMPLE_COLOR = "#2F6FDE"
 # A neutral sample mark for previews when no real logo is chosen.
 SAMPLE_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">'
@@ -94,32 +99,131 @@ def style_from(q: dict) -> styles.Style:
                         q.get("tab_color") or None, colors, float(q.get("scale") or .8))
 
 
+def _folder_color(s: Session, index: int) -> str | None:
+    path = _logo_for(s, index)
+    if path is None:
+        return None
+    key = ("color", str(path))
+    if key not in _cache:
+        _cache[key] = brand.dominant_color(brand.load_logo(path))
+    return _cache[key]
+
+
+def folder_info(s: Session, index: int) -> dict:
+    path = _logo_for(s, index)
+    rel = None
+    if path is not None and s.folder:
+        rel = unicodedata.normalize("NFC", str(path.relative_to(Path(s.folder) / s.folders[index])))
+    return {"index": index, "logo": rel, "color": _folder_color(s, index) if path else None}
+
+
 def preview_png(s: Session, q: dict) -> bytes:
     st = style_from(q)
-    color = q.get("color") or SAMPLE_COLOR
-    design.parse_color(color)
-    logo_path = None
-    if q.get("folder", "") not in ("", "sample"):
-        logo_path = _logo_for(s, int(q["folder"]))
-    key = (repr(st.public()), color, str(logo_path))
+    size = int(q.get("size") or PREVIEW)
+    if size not in SIZES:
+        raise F11Error(f"size must be one of {SIZES}")
+    color = q.get("color") or None
+    if color:
+        design.parse_color(color)
+    folder = q.get("folder", "")
+    logo_path = _logo_for(s, int(folder)) if folder not in ("", "sample") else None
+    key = (repr(st.public()), color, folder, str(logo_path), size)
     if key in _cache:
         return _cache[key]
-    if logo_path:
-        logo = brand.load_logo(logo_path)
-        if not q.get("color"):
-            color = brand.dominant_color(logo)
+    if folder not in ("", "sample"):                   # a real folder: its logo, or a plain folder
+        color = color or _folder_color(s, int(folder)) or SAMPLE_COLOR
+        logo = brand.paint_logo(brand.load_logo(logo_path), st) if logo_path else None
     else:
+        color = color or SAMPLE_COLOR
         ink = "#FFFFFF" if st.front in ("solid", "dark") else macshape.darken(color, .1)
-        logo = _sample_logo(ink)
-    logo = brand.paint_logo(logo, st)
-    if st.shape == "macos":
-        img = brand.render(logo, color, st, macshape.SIZE).resize((PREVIEW, PREVIEW), Image.LANCZOS)
-    else:
-        img = brand.render(logo, color, st, PREVIEW)
+        logo = brand.paint_logo(_sample_logo(ink), st)
+    img = brand.render(logo, color, st, size)
     buf = io.BytesIO()
     img.save(buf, "PNG")
     _cache[key] = buf.getvalue()
     return _cache[key]
+
+
+# ---------------------------------------------------------------- choosing the folder
+
+def set_folder(s: Session, path: str) -> dict:
+    root = Path(path).expanduser()
+    if not root.is_absolute():
+        raise F11Error("Choose a full folder path.")
+    root = root.resolve()
+    s.folders = _subfolders(str(root))                 # raises if it is not a folder
+    s.folder, s.logos = str(root), {}
+    return info(s)
+
+
+def _cloud_name(p: Path) -> str | None:
+    """A readable name for a cloud folder (macOS CloudStorage names carry the account, e.g. an email)."""
+    kind, _, rest = p.name.partition("-")
+    if kind == "OneDrive":
+        return f"OneDrive {rest}".strip()
+    return {"GoogleDrive": "Google Drive", "Dropbox": "Dropbox", "Box": "Box"}.get(kind)
+
+
+def places() -> list[dict]:
+    """Starting points for the in-page folder browser."""
+    home = Path.home()
+    rows = [("~", home), ("Desktop", home / "Desktop"), ("Documents", home / "Documents"),
+            ("Downloads", home / "Downloads"), ("Pictures", home / "Pictures")]
+    icloud = home / "Library" / "Mobile Documents" / "com~apple~CloudDocs"
+    rows.append(("iCloud Drive", icloud))
+    cloud = home / "Library" / "CloudStorage"
+    if cloud.is_dir():
+        for p in sorted(cloud.iterdir()):
+            name = _cloud_name(p)
+            if name and p.is_dir():
+                rows.append((name, p))
+    if sys.platform == "win32":
+        rows += [("OneDrive", Path(os.environ[k])) for k in ("OneDrive", "OneDriveConsumer", "OneDriveCommercial")
+                 if os.environ.get(k)]
+        rows += [(f"{d}:", Path(f"{d}:/")) for d in "CDEFGH" if Path(f"{d}:/").exists()]
+    seen, out = set(), []
+    for name, p in rows:
+        if p.is_dir() and str(p) not in seen:
+            seen.add(str(p))
+            out.append({"name": name, "path": str(p)})
+    return out
+
+
+def browse(path: str | None) -> dict:
+    """The subfolders of one folder, for the in-page browser (names only; nothing is read inside)."""
+    root = Path(path).expanduser().resolve() if path else Path.home()
+    if not root.is_dir():
+        raise F11Error(f"Not a folder: {root}")
+    try:
+        dirs = sorted((p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")),
+                      key=lambda p: unicodedata.normalize("NFC", p.name).lower())
+    except PermissionError:
+        dirs = []
+    return {"path": str(root), "name": unicodedata.normalize("NFC", root.name or str(root)),
+            "parent": str(root.parent) if root.parent != root else None,
+            "dirs": [{"name": unicodedata.normalize("NFC", p.name), "path": str(p)} for p in dirs[:500]],
+            "places": places()}
+
+
+def native_pick(prompt: str) -> str | None:
+    """The system's own folder window. Returns the chosen path, None if cancelled; raises if there is none."""
+    if sys.platform == "darwin":
+        script = ['-e', 'activate', '-e', f'POSIX path of (choose folder with prompt {json.dumps(prompt)})']
+        r = subprocess.run(["osascript", *script], capture_output=True, text=True)
+        return r.stdout.strip().rstrip("/") or None if r.returncode == 0 else None
+    if sys.platform == "win32":
+        ps = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName System.Windows.Forms; "
+              "$d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description=$env:F11_PROMPT; "
+              "$d.ShowNewFolderButton=$false; $o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true}; "
+              "if($d.ShowDialog($o) -eq 'OK'){[Console]::Out.Write($d.SelectedPath)}")
+        r = subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", ps], capture_output=True,
+                           encoding="utf-8", env={**os.environ, "F11_PROMPT": prompt},
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return r.stdout.strip() or None
+    if shutil.which("zenity"):
+        r = subprocess.run(["zenity", "--file-selection", "--directory", f"--title={prompt}"], capture_output=True, text=True)
+        return r.stdout.strip() or None
+    raise F11Error("No system folder window here; use the folder browser on the page.")
 
 
 # ---------------------------------------------------------------- answers
@@ -128,6 +232,7 @@ def info(s: Session) -> dict:
     lang = s.lang
     return {
         "lang": lang, "folder": s.folder, "folders": [unicodedata.normalize("NFC", n) for n in s.folders],
+        "folder_name": unicodedata.normalize("NFC", Path(s.folder).name) if s.folder else None,
         "purposes": intake.purpose_choices(lang),
         "styles": styles.listing(lang),
         "suggested": styles.suggestion(lang),
@@ -155,6 +260,8 @@ def submit(s: Session, data: dict) -> dict:
             scale=float(c.get("scale") or .8)).name
     else:
         styles.get(style)                                   # raises for an unknown style
+    if not s.folder and purpose != "other":
+        raise F11Error("Choose the folder first.")
     chosen = [s.folders[i] for i in data.get("folders") or [] if isinstance(i, int) and 0 <= i < len(s.folders)]
     plan = intake.plan(purpose, style, str(data.get("details") or ""), s.folder)
     if chosen:
@@ -207,7 +314,11 @@ class _Handler(BaseHTTPRequestHandler):
                 return self._json(200, info(s))
             if u.path == "/api/preview":
                 return self._send(200, preview_png(s, q), "image/png")
-        except (F11Error, ValueError) as e:
+            if u.path == "/api/folder_info":
+                return self._json(200, folder_info(s, int(q.get("folder", -1))))
+            if u.path == "/api/browse":
+                return self._json(200, browse(q.get("path")))
+        except (F11Error, ValueError, OSError) as e:
             return self._json(400, {"error": str(e)})
         self._send(404, b"not found", "text/plain")
 
@@ -215,13 +326,21 @@ class _Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         s = self._session(q)
-        if s is None or u.path != "/api/submit":
+        if s is None or u.path not in ("/api/submit", "/api/folder", "/api/pick"):
             return self._json(403, {"error": "forbidden"})
+        if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
+            return self._json(415, {"error": "send JSON"})      # a plain form from another site can't do this
         try:
             n = min(int(self.headers.get("Content-Length") or 0), 100_000)
             data = json.loads(self.rfile.read(n) or b"{}")
+            if u.path == "/api/folder":
+                return self._json(200, set_folder(s, str(data.get("path") or "")))
+            if u.path == "/api/pick":
+                prompt = "اختر المجلد" if s.lang == "ar" else "Choose the folder"
+                chosen = native_pick(prompt)
+                return self._json(200, set_folder(s, chosen) if chosen else {"cancelled": True})
             return self._json(200, submit(s, data))
-        except (F11Error, ValueError, TypeError) as e:
+        except (F11Error, ValueError, TypeError, OSError) as e:
             return self._json(400, {"error": str(e)})
 
 
@@ -247,9 +366,9 @@ def _subfolders(folder: str | None) -> list[str]:
 
 def open_panel(folder: str | None = None, lang: str = "ar", browser: bool = True) -> dict:
     """Start (or reuse) the local server, make a session and open the page. Returns its link and id."""
-    folder = str(Path(folder).expanduser().resolve()) if folder else None
-    s = Session(secrets.token_urlsafe(24), folder, intake.lang_of(lang))
-    s.folders = _subfolders(folder)                       # names as on disk, so paths join exactly
+    s = Session(secrets.token_urlsafe(24), None, intake.lang_of(lang))
+    if folder:
+        set_folder(s, folder)                             # names as on disk, so paths join exactly
     _sessions[s.token] = s
     url = f"http://127.0.0.1:{_ensure_server()}/?t={s.token}"
     if browser:

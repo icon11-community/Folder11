@@ -42,7 +42,7 @@
   ],
   "prompts": [
     { "name": "start", "description": "Start here: asks what you need and which style first", "arguments": ["folder", "language"],
-      "text": "Help me with folder icons for ${arguments.folder}. First call get_started (lang ${arguments.language}) so I can choose the purpose and the style, then follow its next steps. Show previews and wait for my OK before applying anything." },
+      "text": "Help me with folder icons ${arguments.folder}. First call open_panel (lang ${arguments.language}) so I can choose the folder, the purpose and the style on the page (get_started if there is no browser), then follow its next steps. Show previews and wait for my OK before applying anything." },
     { "name": "tidy_folder", "description": "Sort a folder's loose files into named subfolders with icons", "arguments": ["folder", "language"],
       "text": "Tidy the folder ${arguments.folder} with the folder11 tools (folder names in ${arguments.language}). Show me the plan and wait for my OK before moving anything, then give me the undo id." },
     { "name": "folder_icon", "description": "Pick or design an icon for one folder", "arguments": ["folder", "idea"],
