@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "f11"
-version = "0.2.0"
+version = "0.2.1"
 description = "Folder11: Windows 11 style folder icons and one-step folder tidying for people and AI agents (CLI + MCP server)."
 readme = "tools/f11/README.md"
 requires-python = ">=3.10"

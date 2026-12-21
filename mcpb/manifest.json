@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "folder11",
   "display_name": "Folder11 — folder icons & tidy folders",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Windows 11 style folder icons for any folder: find, design or make one from a project's logo, and tidy a whole folder in one step. Every change can be undone.",
   "long_description": "Folder11 gives Claude tools to work with folders on Windows and macOS:\n\n- **Tidy a folder**: sort loose files into named subfolders (English or Arabic names), each with a matching icon. Nothing moves until you approve the plan, and one undo puts every file back.\n- **Icon for a folder**: search 1,700+ Windows 11 style icons (English or Arabic words), or let Claude draw a new one.\n- **Brand icons**: put a client or project's own logo on a folder in its brand colour.\n\nTry the prompts: *Tidy a folder*, *Icon for a folder*, *Brand icons for project folders*. Files inside folders are never edited; icons are stored as hidden files inside each folder.",
   "author": { "name": "Mulhamx4", "url": "https://github.com/Mulhamx4" },
