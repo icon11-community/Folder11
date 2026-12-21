@@ -116,7 +116,8 @@
   .done { max-width: 560px; margin: 12vh auto; padding: 32px; text-align: center; }
   .done p { color: var(--muted); }
   .waiting { position: fixed; inset: 0; background: rgb(0 0 0 / .35); display: grid; place-items: center; z-index: 5; }
-  .waiting div { background: var(--surface); padding: 20px 26px; border-radius: 14px; font-size: 16px; max-width: 360px; text-align: center; }
+  .waiting > div { background: var(--surface); padding: 20px 26px; border-radius: 14px; font-size: 16px; max-width: 380px; text-align: center; }
+  .waiting p { margin: 0 0 14px; }
 
   @media (max-width: 880px) {
     .app { grid-template-columns: 1fr; }
@@ -201,7 +202,7 @@
     </div>
   </aside>
 </main>
-<div class="waiting" id="waiting" hidden><div id="waiting-text"></div></div>
+<div class="waiting" id="waiting" hidden><div><p id="waiting-text"></p><button class="btn" id="waiting-cancel" type="button"></button></div></div>
 
 <script>
 (() => {
@@ -219,7 +220,9 @@
           tabAuto: "لون العلامة", tabFixed: "لون ثابت", frontColors: "ألوان الواجهة (اختياري، حتى 3)", add: "+ لون", clear: "مسح",
           scale: "حجم الشعار", name: "اسم الستايل (حروف إنجليزية صغيرة و _)", logoColor: "لون الشعار",
           doneTitle: "تم. ارجع للمحادثة", doneText: "وصلت اختياراتك وراح يبدأ العمل، ويعرض عليك الأيقونات قبل أي تطبيق. تقدر تقفل هذي الصفحة.",
-          expired: "انتهت صلاحية الرابط. اطلب من الوكيل يفتح اللوحة من جديد.", sampleCap: "شعار تجريبي" },
+          expired: "انتهت صلاحية الرابط. اطلب من الوكيل يفتح اللوحة من جديد.", sampleCap: "شعار تجريبي",
+          pickCancel: "ما لقيت النافذة؟ تصفّح هنا بدلها",
+          restart: "Folder11 تحدّث وهذي المحادثة تستخدم النسخة القديمة. افتح محادثة جديدة واطلب اللوحة مرة ثانية." },
     en: { title: "Folder icons", folder: "Folder", noFolder: "No folder chosen yet", noFolderSub: "The folder that holds your client, project or file folders",
           pick: "Choose folder", change: "Change", browse: "or browse here", hideBrowse: "Hide", use: "Use this folder", emptyDir: "No folders here.",
           inside: (n) => n ? `${n} folders inside` : "No folders inside", picking: "Choose the folder in the window that opened…",
@@ -231,19 +234,24 @@
           tabAuto: "Brand colour", tabFixed: "Fixed colour", frontColors: "Front colours (optional, up to 3)", add: "+ colour", clear: "Clear",
           scale: "Logo size", name: "Style name (lowercase letters and _)", logoColor: "Logo colour",
           doneTitle: "Done. Back to the chat", doneText: "Your choices are in. You'll see the icons before anything is applied. You can close this page.",
-          expired: "This link has expired. Ask the agent to open the panel again.", sampleCap: "Sample logo" },
+          expired: "This link has expired. Ask the agent to open the panel again.", sampleCap: "Sample logo",
+          pickCancel: "Can't see the window? Browse here instead",
+          restart: "Folder11 was updated and this chat still runs the old version. Open a new chat and ask for the panel again." },
   };
   const S = { purpose: null, style: null, color: null, previewFolder: null, include: new Set(), meta: {},
               custom: { shape: "macos", front: "light", logo: "original", logo_color: "#FFFFFF", tab_color: "", front_colors: [], scale: 80, style_name: "" } };
   let info, u, bigTimer, gridTimer, browsePath = null;
 
   const api = (path, extra = {}) => `${path}?${new URLSearchParams({ t: T, ...extra })}`;
-  const post = async (path, body) => {
-    const r = await fetch(api(path), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const out = await r.json();
+  const read = async (r) => {
+    let out;
+    try { out = await r.json(); } catch (_) { throw new Error(u ? u.restart : "Folder11"); }
     if (!r.ok) throw new Error(out.error || r.statusText);
     return out;
   };
+  const get = async (path, extra) => read(await fetch(api(path, extra)));
+  const post = async (path, body) =>
+    read(await fetch(api(path), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
   const styleParams = () => {
     const q = { style: S.style || "" };
     if (S.style === "custom") Object.assign(q, { shape: S.custom.shape, front: S.custom.front, logo: S.custom.logo,
@@ -317,14 +325,17 @@
     renderFolder(); buildGrid(); refresh();
   }
 
+  let pickRun = 0;
   $("f-pick").onclick = async () => {
+    const run = ++pickRun;
     $("f-error").textContent = ""; $("waiting-text").textContent = u.picking; $("waiting").hidden = false;
     try {
       const out = await post("/api/pick", {});
-      if (!out.cancelled) await chosen(out);
-    } catch (e) { $("f-error").textContent = e.message; openBrowser(); }
-    finally { $("waiting").hidden = true; }
+      if (run === pickRun && !out.cancelled) await chosen(out);
+    } catch (e) { if (run === pickRun) { $("f-error").textContent = e.message; openBrowser(); } }
+    finally { if (run === pickRun) $("waiting").hidden = true; }
   };
+  $("waiting-cancel").onclick = () => { pickRun++; $("waiting").hidden = true; openBrowser(); };
   $("f-browse").onclick = () => $("browser").hidden ? openBrowser() : ($("browser").hidden = true, renderFolder());
 
   async function openBrowser(path) {
@@ -334,9 +345,7 @@
   async function go(path) {
     $("f-error").textContent = "";
     try {
-      const r = await fetch(api("/api/browse", path ? { path } : {}));
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error);
+      const d = await get("/api/browse", path ? { path } : {});
       browsePath = d.path;
       $("b-here").textContent = d.path; $("b-here").title = d.path;
       $("b-up").disabled = !d.parent; $("b-up").onclick = () => go(d.parent);
@@ -459,7 +468,7 @@
       while (next < info.folders.length) {
         const i = next++;
         try {
-          const d = await (await fetch(api("/api/folder_info", { folder: i }))).json();
+          const d = await get("/api/folder_info", { folder: i });
           S.meta[i] = d;
           const note = grid.children[i]?.querySelector(".nl");
           if (note) { note.hidden = !!d.logo; note.textContent = u.noLogo; }
@@ -523,10 +532,14 @@
     if (!r.ok) { document.body.innerHTML = ""; const d = el("main", "done"); d.append(el("p", null, UI.ar.expired), el("p", null, UI.en.expired)); document.body.appendChild(d); return; }
     info = await r.json();
     u = UI[info.lang] || UI.en;
+    if (!(info.api >= 2)) {
+      document.body.innerHTML = ""; const d = el("main", "done");
+      d.append(el("p", null, UI.ar.restart), el("p", null, UI.en.restart)); document.body.appendChild(d); return;
+    }
     document.documentElement.lang = info.lang;
     document.documentElement.dir = info.lang === "ar" ? "rtl" : "ltr";
     document.title = u.title; $("title").textContent = u.title;
-    $("t-folder").textContent = u.folder; $("b-use").textContent = u.use;
+    $("t-folder").textContent = u.folder; $("b-use").textContent = u.use; $("waiting-cancel").textContent = u.pickCancel;
     for (const x of document.querySelectorAll("[data-l]")) x.textContent = info.labels[x.dataset.l];
     $("style-hint").textContent = u.styleHint;
     if (info.submitted) return showDone();

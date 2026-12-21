@@ -32,6 +32,8 @@ from . import brand, design, intake, macshape, styles
 from .paths import F11Error, data_home
 
 PAGE = Path(__file__).with_name("data") / "panel.html"
+PAGE_HTML = PAGE.read_bytes()       # read once: a running server always serves the page made for its own code
+API = 2                             # the page checks this; an older server tells the person to start a new chat
 PREVIEW = 256
 SIZES = (96, 128, 256, 512)                            # preview sizes the page may ask for
 SAMPLE_COLOR = "#2F6FDE"
@@ -208,9 +210,15 @@ def browse(path: str | None) -> dict:
 def native_pick(prompt: str) -> str | None:
     """The system's own folder window. Returns the chosen path, None if cancelled; raises if there is none."""
     if sys.platform == "darwin":
-        script = ['-e', 'activate', '-e', f'POSIX path of (choose folder with prompt {json.dumps(prompt)})']
-        r = subprocess.run(["osascript", *script], capture_output=True, text=True)
-        return r.stdout.strip().rstrip("/") or None if r.returncode == 0 else None
+        # the prompt goes in as an argument, never into the script text (Arabic, quotes...)
+        script = ["-e", "on run argv", "-e", "activate", "-e", "POSIX path of (choose folder with prompt (item 1 of argv))",
+                  "-e", "end run"]
+        r = subprocess.run(["osascript", *script, prompt], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if r.returncode == 0:
+            return r.stdout.strip().rstrip("/") or None
+        if "-128" in r.stderr:                            # the person pressed Cancel
+            return None
+        raise F11Error(f"The folder window did not open ({r.stderr.strip()[:160]}). Use the folder browser on the page.")
     if sys.platform == "win32":
         ps = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName System.Windows.Forms; "
               "$d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description=$env:F11_PROMPT; "
@@ -231,7 +239,7 @@ def native_pick(prompt: str) -> str | None:
 def info(s: Session) -> dict:
     lang = s.lang
     return {
-        "lang": lang, "folder": s.folder, "folders": [unicodedata.normalize("NFC", n) for n in s.folders],
+        "api": API, "lang": lang, "folder": s.folder, "folders": [unicodedata.normalize("NFC", n) for n in s.folders],
         "folder_name": unicodedata.normalize("NFC", Path(s.folder).name) if s.folder else None,
         "purposes": intake.purpose_choices(lang),
         "styles": styles.listing(lang),
@@ -309,7 +317,7 @@ class _Handler(BaseHTTPRequestHandler):
                               "text/plain; charset=utf-8")
         try:
             if u.path == "/":
-                return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+                return self._send(200, PAGE_HTML, "text/html; charset=utf-8")
             if u.path == "/api/info":
                 return self._json(200, info(s))
             if u.path == "/api/preview":

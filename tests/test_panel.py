@@ -141,3 +141,31 @@ def test_choose_the_folder_on_the_page(tmp_path, monkeypatch):
         assert code == 200 and out["folder"].endswith("Bank")
     finally:
         panel.stop()
+
+
+def test_mac_folder_window_gets_arabic_prompt_as_argument(monkeypatch):
+    import subprocess
+    import sys
+    calls = []
+
+    class R:
+        def __init__(self, code, out="", err=""):
+            self.returncode, self.stdout, self.stderr = code, out, err
+
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(subprocess, "run", lambda args, **kw: calls.append(args) or R(0, "/Users/x/Clients/\n"))
+    assert panel.native_pick("اختر المجلد") == "/Users/x/Clients"
+    script = " ".join(calls[0][1:-1])
+    assert calls[0][-1] == "اختر المجلد" and "اختر" not in script and "item 1 of argv" in script
+
+    monkeypatch.setattr(subprocess, "run", lambda args, **kw: R(1, "", "execution error: User canceled. (-128)"))
+    assert panel.native_pick("x") is None
+    monkeypatch.setattr(subprocess, "run", lambda args, **kw: R(1, "", "syntax error (-2741)"))
+    with pytest.raises(panel.F11Error, match="did not open"):
+        panel.native_pick("x")
+
+
+def test_page_is_fixed_when_the_server_starts_and_says_its_api(opened):
+    info = json.loads(_get(opened["url"].replace("/?", "/api/info?"))[2])
+    assert info["api"] == panel.API >= 2
+    assert _get(opened["url"])[2] == panel.PAGE_HTML and b"info.api >= 2" in panel.PAGE_HTML
