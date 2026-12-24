@@ -1,46 +1,46 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
 <defs>
-  <linearGradient id="folderFront" x1="17" y1="62" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#FF6158"/><stop offset="1" stop-color="#F64C4B"/></linearGradient>
-  <linearGradient id="folderTop" x1="17" y1="62" x2="241" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#FF826B"/><stop offset="1" stop-color="#FF6158"/></linearGradient>
-  <linearGradient id="folderBottom" x1="17" y1="194" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#D94A46"/><stop offset="1" stop-color="#E94D49"/></linearGradient>
+  <linearGradient id="folderFront" x1="17" y1="62" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#FF6158" /><stop offset="1" stop-color="#F64C4B" /></linearGradient>
+  <linearGradient id="folderTop" x1="17" y1="62" x2="241" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#FF826B" /><stop offset="1" stop-color="#FF6158" /></linearGradient>
+  <linearGradient id="folderBottom" x1="17" y1="194" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#D94A46" /><stop offset="1" stop-color="#E94D49" /></linearGradient>
 </defs>
-<path d="M104.425 42.378C100.056 37.073 93.544 34 86.671 34H29C22.373 34 17 39.373 17 46V58.137V68.2V160C17 166.627 22.373 172 29 172H229C235.627 172 241 166.627 241 160V70.137C241 63.51 235.627 58.137 229 58.137H117.404L104.425 42.378Z" fill="#D94A46"/>
-<path d="M92.789 74C97.764 74 102.605 72.387 106.586 69.402L116.459 62H229C235.627 62 241 67.373 241 74V108V198C241 204.627 235.627 210 229 210H29C22.373 210 17 204.627 17 198V108V86C17 79.373 22.373 74 29 74H87H92.789Z" fill="url(#folderFront)"/>
-<path d="M106.58 69.407C102.602 72.383 97.766 74 92.79 74H29C22.37 74 17 79.37 17 86V90C17 83.37 22.37 78 29 78H92.79C97.764 78 102.599 76.394 106.576 73.411C113.002 68.593 120.782 66 128.778 66H229C235.63 66 241 71.37 241 78V74C241 67.37 235.63 62 229 62H128.783C120.784 62 113 64.594 106.6 69.392Z" fill="url(#folderTop)"/>
-<path d="M17 194V198C17 204.63 22.37 210 29 210H229C235.63 210 241 204.63 241 198V194C241 200.63 235.63 206 229 206H29C22.37 206 17 200.63 17 194Z" fill="url(#folderBottom)"/>
-<svg x="0" y="0" width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="recolorGradient" x1="0" y1="80" x2="0" y2="192" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF" stop-opacity="1"/><stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.55"/></linearGradient><mask id="recolorMask" style="mask-type:alpha" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><svg x="72" y="80" width="112" height="112" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<path d="M104.425 42.378C100.056 37.073 93.544 34 86.671 34H29C22.373 34 17 39.373 17 46V58.137V68.2V160C17 166.627 22.373 172 29 172H229C235.627 172 241 166.627 241 160V70.137C241 63.51 235.627 58.137 229 58.137H117.404L104.425 42.378Z" fill="#D94A46" />
+<path d="M92.789 74C97.764 74 102.605 72.387 106.586 69.402L116.459 62H229C235.627 62 241 67.373 241 74V108V198C241 204.627 235.627 210 229 210H29C22.373 210 17 204.627 17 198V108V86C17 79.373 22.373 74 29 74H87H92.789Z" fill="url(#folderFront)" />
+<path d="M106.58 69.407C102.602 72.383 97.766 74 92.79 74H29C22.37 74 17 79.37 17 86V90C17 83.37 22.37 78 29 78H92.79C97.764 78 102.599 76.394 106.576 73.411C113.002 68.593 120.782 66 128.778 66H229C235.63 66 241 71.37 241 78V74C241 67.37 235.63 62 229 62H128.783C120.784 62 113 64.594 106.6 69.392Z" fill="url(#folderTop)" />
+<path d="M17 194V198C17 204.63 22.37 210 29 210H229C235.63 210 241 204.63 241 198V194C241 200.63 235.63 206 229 206H29C22.37 206 17 200.63 17 194Z" fill="url(#folderBottom)" />
+<g transform="matrix(1.0003737598976106 0 0 1.0003737598976106 0.02218459100883763 0.09245262595132431)"><svg x="0" y="0" width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="recolorGradient" x1="0" y1="80" x2="0" y2="192" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF" stop-opacity="1" /><stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.96" /><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.55" /></linearGradient><mask id="recolorMask" style="mask-type:alpha" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><svg x="72" y="80" width="112" height="112" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <title>glyph</title>
   <defs>
     <linearGradient id="fill" x1="55.78" y1="106.83" x2="231.47" y2="64.45" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f64c4b" stop-opacity="1"/>
-      <stop offset="0.25" stop-color="#fd6158" stop-opacity="1"/>
-      <stop offset="0.5" stop-color="#ff826b" stop-opacity="1"/>
-      <stop offset="0.75" stop-color="#ffa883" stop-opacity="1"/>
-      <stop offset="1" stop-color="#ffba8d" stop-opacity="1"/>
+      <stop offset="0" stop-color="#f64c4b" stop-opacity="1" />
+      <stop offset="0.25" stop-color="#fd6158" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#ff826b" stop-opacity="1" />
+      <stop offset="0.75" stop-color="#ffa883" stop-opacity="1" />
+      <stop offset="1" stop-color="#ffba8d" stop-opacity="1" />
     </linearGradient>
     <linearGradient id="sheen" x1="83.16" y1="31.84" x2="150.26" y2="176.58" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff8ed" stop-opacity="0.3"/>
-      <stop offset="0.27" stop-color="#fff5eb" stop-opacity="0.102"/>
-      <stop offset="0.63" stop-color="#fff5eb" stop-opacity="0"/>
-      <stop offset="1" stop-color="#9a4a3a" stop-opacity="0.08"/>
+      <stop offset="0" stop-color="#fff8ed" stop-opacity="0.3" />
+      <stop offset="0.27" stop-color="#fff5eb" stop-opacity="0.102" />
+      <stop offset="0.63" stop-color="#fff5eb" stop-opacity="0" />
+      <stop offset="1" stop-color="#9a4a3a" stop-opacity="0.08" />
     </linearGradient>
     <radialGradient id="pearl" cx="200.26" cy="41.05" r="68.42" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff2cc" stop-opacity="0.08"/>
-      <stop offset="0.45" stop-color="#fff2cc" stop-opacity="0.052"/>
-      <stop offset="1" stop-color="#fff2cc" stop-opacity="0"/>
+      <stop offset="0" stop-color="#fff2cc" stop-opacity="0.08" />
+      <stop offset="0.45" stop-color="#fff2cc" stop-opacity="0.052" />
+      <stop offset="1" stop-color="#fff2cc" stop-opacity="0" />
     </radialGradient>
     <g id="shape">
       <g stroke-width="46.32" stroke-linecap="round">
-        <line x1="59.68" y1="100.95" x2="180.02" y2="31.47"/>
-        <line x1="90.56" y1="154.43" x2="150.74" y2="119.69"/>
+        <line x1="59.68" y1="100.95" x2="180.02" y2="31.47" />
+        <line x1="90.56" y1="154.43" x2="150.74" y2="119.69" />
       </g>
-      <circle cx="121.44" cy="207.92" r="23.16" stroke="none"/>
+      <circle cx="121.44" cy="207.92" r="23.16" stroke="none" />
     </g>
   </defs>
-  <use xlink:href="#shape" fill="url(#fill)" stroke="url(#fill)"/>
+  <use xlink:href="#shape" fill="url(#fill)" stroke="url(#fill)" />
   <g id="lights">
-    <use xlink:href="#shape" fill="url(#sheen)" stroke="url(#sheen)"/>
-    <use xlink:href="#shape" fill="url(#pearl)" stroke="url(#pearl)"/>
+    <use xlink:href="#shape" fill="url(#sheen)" stroke="url(#sheen)" />
+    <use xlink:href="#shape" fill="url(#pearl)" stroke="url(#pearl)" />
   </g>
-</svg></mask></defs><rect width="256" height="256" fill="url(#recolorGradient)" mask="url(#recolorMask)"/></svg>
+</svg></mask></defs><rect width="256" height="256" fill="url(#recolorGradient)" mask="url(#recolorMask)" /></svg></g>
 </svg>
