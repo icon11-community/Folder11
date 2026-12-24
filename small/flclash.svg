@@ -1,0 +1,35 @@
+<svg width="256" height="256" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" preserveAspectRatio="xMidYMid meet">
+  <title>glyph</title>
+  <defs>
+    <linearGradient id="fill" x1="55.78" y1="106.83" x2="231.47" y2="64.45" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f64c4b" stop-opacity="1" />
+      <stop offset="0.25" stop-color="#fd6158" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#ff826b" stop-opacity="1" />
+      <stop offset="0.75" stop-color="#ffa883" stop-opacity="1" />
+      <stop offset="1" stop-color="#ffba8d" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="sheen" x1="83.16" y1="31.84" x2="150.26" y2="176.58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff8ed" stop-opacity="0.3" />
+      <stop offset="0.27" stop-color="#fff5eb" stop-opacity="0.102" />
+      <stop offset="0.63" stop-color="#fff5eb" stop-opacity="0" />
+      <stop offset="1" stop-color="#9a4a3a" stop-opacity="0.08" />
+    </linearGradient>
+    <radialGradient id="pearl" cx="200.26" cy="41.05" r="68.42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff2cc" stop-opacity="0.08" />
+      <stop offset="0.45" stop-color="#fff2cc" stop-opacity="0.052" />
+      <stop offset="1" stop-color="#fff2cc" stop-opacity="0" />
+    </radialGradient>
+    <g id="shape">
+      <g stroke-width="46.32" stroke-linecap="round">
+        <line x1="59.68" y1="100.95" x2="180.02" y2="31.47" />
+        <line x1="90.56" y1="154.43" x2="150.74" y2="119.69" />
+      </g>
+      <circle cx="121.44" cy="207.92" r="23.16" stroke="none" />
+    </g>
+  </defs>
+  <use xlink:href="#shape" fill="url(#fill)" stroke="url(#fill)" />
+  <g id="lights">
+    <use xlink:href="#shape" fill="url(#sheen)" stroke="url(#sheen)" />
+    <use xlink:href="#shape" fill="url(#pearl)" stroke="url(#pearl)" />
+  </g>
+</svg>
