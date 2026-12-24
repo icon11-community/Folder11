@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="folderFront" x1="17" y1="62" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE7A2" /><stop offset="1" stop-color="#FFCB3D" /></linearGradient><linearGradient id="folderTop" x1="17" y1="62" x2="241" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#FFCF4E" /><stop offset="1" stop-color="#FFB504" /></linearGradient><linearGradient id="folderBottom" x1="17" y1="194" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#FCBC19" /><stop offset="1" stop-color="#F5B404" /></linearGradient></defs><path d="M104.425 42.378C100.056 37.073 93.544 34 86.671 34H29C22.373 34 17 39.373 17 46V58.137V68.2V160C17 166.627 22.373 172 29 172H229C235.627 172 241 166.627 241 160V70.137C241 63.51 235.627 58.137 229 58.137H117.404L104.425 42.378Z" fill="#FCBC19" /><path d="M92.789 74C97.764 74 102.605 72.387 106.586 69.402L116.459 62H229C235.627 62 241 67.373 241 74V108V198C241 204.627 235.627 210 229 210H29C22.373 210 17 204.627 17 198V108V86C17 79.373 22.373 74 29 74H87H92.789Z" fill="url(#folderFront)" /><path d="M106.58 69.407C102.602 72.383 97.766 74 92.79 74H29C22.37 74 17 79.37 17 86V90C17 83.37 22.37 78 29 78H92.79C97.764 78 102.599 76.394 106.576 73.411C113.002 68.593 120.782 66 128.778 66H229C235.63 66 241 71.37 241 78V74C241 67.37 235.63 62 229 62H128.783C120.784 62 113 64.594 106.6 69.392Z" fill="url(#folderTop)" /><path d="M17 194V198C17 204.63 22.37 210 29 210H229C235.63 210 241 204.63 241 198V194C241 200.63 235.63 206 229 206H29C22.37 206 17 200.63 17 194Z" fill="url(#folderBottom)" /><g transform="matrix(1.0280359989013357 0 0 1.0280359989013357 -0.9603755368318616 -2.073135985039812)"><svg x="0" y="0" width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><defs><mask id="markMask" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><svg x="73" y="81" width="110" height="110" viewBox="102 202 650 440" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none">
+
+
+<path d="M435.425 463.217C429.441 476.657 411.033 481.515 394.309 474.07C377.585 466.624 368.879 449.693 374.863 436.253C380.846 422.813 399.254 417.954 415.978 425.4C432.702 432.846 441.409 449.777 435.425 463.217Z" fill="url(#mono_paint1_linear_0_21)" />
+<path d="M435.425 463.217C429.441 476.657 411.033 481.515 394.309 474.07C377.585 466.624 368.879 449.693 374.863 436.253C380.846 422.813 399.254 417.954 415.978 425.4C432.702 432.846 441.409 449.777 435.425 463.217Z" fill="url(#mono_paint2_radial_0_21)" style="mix-blend-mode:soft-light" />
+<path d="M535.563 521.172C553.071 526.191 570.536 518.856 574.571 504.789C578.606 490.722 567.684 475.251 550.175 470.232C532.666 465.213 515.201 472.548 511.166 486.615C507.131 500.682 518.054 516.153 535.563 521.172Z" fill="url(#mono_paint3_linear_0_21)" />
+<path d="M535.563 521.172C553.071 526.191 570.536 518.856 574.571 504.789C578.606 490.722 567.684 475.251 550.175 470.232C532.666 465.213 515.201 472.548 511.166 486.615C507.131 500.682 518.054 516.153 535.563 521.172Z" fill="url(#mono_paint4_radial_0_21)" style="mix-blend-mode:soft-light" />
+<path d="M292.782 355.633C308.227 365.286 314.462 383.173 306.709 395.584C298.955 407.995 280.149 410.231 264.704 400.578C249.258 390.924 243.023 373.037 250.777 360.626C258.53 348.215 277.337 345.98 292.782 355.633Z" fill="url(#mono_paint5_linear_0_21)" />
+<path d="M292.782 355.633C308.227 365.286 314.462 383.173 306.709 395.584C298.955 407.995 280.149 410.231 264.704 400.578C249.258 390.924 243.023 373.037 250.777 360.626C258.53 348.215 277.337 345.98 292.782 355.633Z" fill="url(#mono_paint6_radial_0_21)" style="mix-blend-mode:soft-light" />
+<path fill-rule="evenodd" clip-rule="evenodd" d="M502.355 231.325C581.373 266.506 632.095 343.263 634.119 429.03C680.633 465.639 726.858 516.883 705.36 565.168C681.25 619.319 595.382 617.091 497.781 589.689C450.767 615.718 392.444 620.168 339.689 596.68C286.934 573.192 251.229 526.908 239.1 474.517C153.428 420.321 94.3151 357.999 118.425 303.847C139.923 255.562 208.935 255.626 267.265 265.697C332.356 209.81 423.338 196.144 502.355 231.325ZM159.38 322.082C147.667 348.389 210.578 423.052 382.845 499.751C555.111 576.449 652.693 573.241 664.405 546.934C674.099 525.16 634.213 483.308 588.537 450.878C553.009 425.484 504.344 397.494 440.864 369.231C423.586 361.538 416.839 341.008 424.104 324.691C431.369 308.374 447.329 297.463 480.93 295.91C496.747 295.862 498.823 291.476 499.546 287.716C500.442 281.915 492.401 276.002 484.108 272.31C418.17 242.953 337.453 255.265 281.503 314.178C226.84 301.933 169.074 300.309 159.38 322.082Z" fill="url(#mono_paint7_linear_0_21)" />
+<path fill-rule="evenodd" clip-rule="evenodd" d="M502.355 231.325C581.373 266.506 632.095 343.263 634.119 429.03C680.633 465.639 726.858 516.883 705.36 565.168C681.25 619.319 595.382 617.091 497.781 589.689C450.767 615.718 392.444 620.168 339.689 596.68C286.934 573.192 251.229 526.908 239.1 474.517C153.428 420.321 94.3151 357.999 118.425 303.847C139.923 255.562 208.935 255.626 267.265 265.697C332.356 209.81 423.338 196.144 502.355 231.325ZM159.38 322.082C147.667 348.389 210.578 423.052 382.845 499.751C555.111 576.449 652.693 573.241 664.405 546.934C674.099 525.16 634.213 483.308 588.537 450.878C553.009 425.484 504.344 397.494 440.864 369.231C423.586 361.538 416.839 341.008 424.104 324.691C431.369 308.374 447.329 297.463 480.93 295.91C496.747 295.862 498.823 291.476 499.546 287.716C500.442 281.915 492.401 276.002 484.108 272.31C418.17 242.953 337.453 255.265 281.503 314.178C226.84 301.933 169.074 300.309 159.38 322.082Z" fill="url(#mono_paint8_radial_0_21)" style="mix-blend-mode:soft-light" />
+<defs>
+<radialGradient id="mono_paint0_radial_0_21" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(814.524 12.36) rotate(125.613) scale(1089.59 1210.34)">
+<stop stop-color="#bfbfbf" stop-opacity="0.5" />
+<stop offset="0.996771" stop-color="#bfbfbf" stop-opacity="0" />
+</radialGradient>
+<linearGradient id="mono_paint1_linear_0_21" x1="411.893" y1="212" x2="411.893" y2="612" gradientUnits="userSpaceOnUse">
+<stop stop-color="#bfbfbf" />
+<stop offset="1" stop-color="#c8c8c8" />
+</linearGradient>
+<radialGradient id="mono_paint2_radial_0_21" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(644.721 344.481) rotate(159.984) scale(631.37 385.135)">
+<stop stop-color="#999999" />
+<stop offset="1" stop-color="#999999" stop-opacity="0" />
+</radialGradient>
+<linearGradient id="mono_paint3_linear_0_21" x1="411.893" y1="212" x2="411.893" y2="612" gradientUnits="userSpaceOnUse">
+<stop stop-color="#bfbfbf" />
+<stop offset="1" stop-color="#c8c8c8" />
+</linearGradient>
+<radialGradient id="mono_paint4_radial_0_21" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(644.721 344.481) rotate(159.984) scale(631.37 385.135)">
+<stop stop-color="#999999" />
+<stop offset="1" stop-color="#999999" stop-opacity="0" />
+</radialGradient>
+<linearGradient id="mono_paint5_linear_0_21" x1="411.893" y1="212" x2="411.893" y2="612" gradientUnits="userSpaceOnUse">
+<stop stop-color="#bfbfbf" />
+<stop offset="1" stop-color="#c8c8c8" />
+</linearGradient>
+<radialGradient id="mono_paint6_radial_0_21" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(644.721 344.481) rotate(159.984) scale(631.37 385.135)">
+<stop stop-color="#999999" />
+<stop offset="1" stop-color="#999999" stop-opacity="0" />
+</radialGradient>
+<linearGradient id="mono_paint7_linear_0_21" x1="411.893" y1="212" x2="411.893" y2="612" gradientUnits="userSpaceOnUse">
+<stop stop-color="#bfbfbf" />
+<stop offset="1" stop-color="#c8c8c8" />
+</linearGradient>
+<radialGradient id="mono_paint8_radial_0_21" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(644.721 344.481) rotate(159.984) scale(631.37 385.135)">
+<stop stop-color="#999999" />
+<stop offset="1" stop-color="#999999" stop-opacity="0" />
+</radialGradient>
+</defs>
+</svg></mask></defs><g><rect width="256" height="256" fill="#B18412" mask="url(#markMask)" /></g></svg></g></svg>

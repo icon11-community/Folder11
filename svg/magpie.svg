@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="folderFront" x1="17" y1="62" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF" /><stop offset="1" stop-color="#EEF1F5" /></linearGradient><linearGradient id="folderTop" x1="17" y1="62" x2="241" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF" /><stop offset="1" stop-color="#F8FAFC" /></linearGradient><linearGradient id="folderBottom" x1="17" y1="194" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#D7DDE6" /><stop offset="1" stop-color="#E3E8EF" /></linearGradient></defs><path d="M104.425 42.378C100.056 37.073 93.544 34 86.671 34H29C22.373 34 17 39.373 17 46V58.137V68.2V160C17 166.627 22.373 172 29 172H229C235.627 172 241 166.627 241 160V70.137C241 63.51 235.627 58.137 229 58.137H117.404L104.425 42.378Z" fill="#D7DDE6" /><path d="M92.789 74C97.764 74 102.605 72.387 106.586 69.402L116.459 62H229C235.627 62 241 67.373 241 74V108V198C241 204.627 235.627 210 229 210H29C22.373 210 17 204.627 17 198V108V86C17 79.373 22.373 74 29 74H87H92.789Z" fill="url(#folderFront)" /><path d="M106.58 69.407C102.602 72.383 97.766 74 92.79 74H29C22.37 74 17 79.37 17 86V90C17 83.37 22.37 78 29 78H92.79C97.764 78 102.599 76.394 106.576 73.411C113.002 68.593 120.782 66 128.778 66H229C235.63 66 241 71.37 241 78V74C241 67.37 235.63 62 229 62H128.783C120.784 62 113 64.594 106.6 69.392Z" fill="url(#folderTop)" /><path d="M17 194V198C17 204.63 22.37 210 29 210H229C235.63 210 241 204.63 241 198V194C241 200.63 235.63 206 229 206H29C22.37 206 17 200.63 17 194Z" fill="url(#folderBottom)" /><g transform="matrix(1.0114974344881433 0 0 1.0114974344881433 -1.4720497530190926 -1.5625166747772141)"><svg x="72" y="80" width="112" height="112" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="original__layer_" data-name="layer">
+  <defs>
+    
+    <clipPath id="original_clippath">
+      <path style="fill: none;" d="M449.99,32h-63.14C214.41,32,56.93,161.41,56.93,344.23v58.53c-6.58,14.77-12.53,29.7-17.83,44.75-12.08,34.29,33.11,45.75,42.77,13.14,5.47-18.46,11.88-36.69,19.15-54.61h39.99c93.79,0,125.04-35.47,143.56-56.01,27.74-30.75,51.32-64.46,64.67-98.71,3.13-8.03,2.38-17.06-2.14-24.41l-9.77-15.87h19c9.73,0,18.7-5.18,23.62-13.58,21.52-36.73,49.73-77.11,89.17-124.58,13.5-16.25,1.99-40.88-19.14-40.88Z" />
+    </clipPath>
+    <linearGradient id="original__gradient_2" data-name="gradient 2" x1="56.93" y1="219.02" x2="474.94" y2="219.02" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#168dd5" />
+      <stop offset="1" stop-color="#066abd" />
+    </linearGradient>
+    <filter id="original_drop-shadow-1" filterUnits="userSpaceOnUse">
+      <feOffset dx="0" dy="9.65" />
+      <feGaussianBlur result="blur" stdDeviation="19.29" />
+      <feFlood flood-color="#040000" flood-opacity=".25" />
+      <feComposite in2="blur" operator="in" />
+      <feComposite in="SourceGraphic" />
+    </filter>
+    <linearGradient id="original__gradient_30" data-name="gradient 30" x1="150.2" y1="248.8" x2="224.65" y2="323.25" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#b9b9c8" />
+    </linearGradient>
+    <filter id="original_drop-shadow-2" filterUnits="userSpaceOnUse">
+      <feOffset dx="0" dy="9.65" />
+      <feGaussianBlur result="blur-2" stdDeviation="19.29" />
+      <feFlood flood-color="#040000" flood-opacity=".25" />
+      <feComposite in2="blur-2" operator="in" />
+      <feComposite in="SourceGraphic" />
+    </filter>
+  </defs>
+  <g style="clip-path: url(#original_clippath);">
+    <path style="fill: url(#original__gradient_2);&#xA;        filter: url(#original_drop-shadow-1);" d="M469.12,72.88c-39.44,47.47-67.65,87.85-89.17,124.58-4.92,8.4-13.89,13.58-23.62,13.58h-19s9.77,15.87,9.77,15.87c4.52,7.34,5.27,16.37,2.14,24.41-13.35,34.25-36.93,67.96-64.67,98.71-18.53,20.54-49.77,56.01-143.56,56.01H56.93v-61.81C56.93,161.41,214.41,32,386.85,32h63.14c21.13,0,32.64,24.63,19.14,40.88Z" />
+    <path style="fill: url(#original__gradient_30);&#xA;        filter: url(#original_drop-shadow-2);" d="M39.1,447.51C88.09,308.45,192.91,178.73,327.87,104.14c10.89-5.64,20.21,9.48,9.86,16.58-122.74,77.16-214.99,202.07-255.86,339.92-9.67,32.61-54.86,21.15-42.77-13.14Z" />
+  </g>
+</svg></g></svg>
