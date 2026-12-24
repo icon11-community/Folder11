@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><!-- Snow Shot logo adapted from https://github.com/mg-chao/snow-shot/blob/main/snow_shot/resources/app-icon-titlebar.svg ; Copyright (C) 2025-2026 mg-chao, GPL-3.0-or-later. See attributions/folder11-pr222/screens.md and LICENSE-SNOW-SHOT-GPL-3.txt. --><defs><linearGradient id="folderFront" x1="17" y1="62" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#AA75F0"/><stop offset="1" stop-color="#9254DE"/></linearGradient><linearGradient id="folderTop" x1="17" y1="62" x2="241" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#C9A8FF"/><stop offset="1" stop-color="#AE78F7"/></linearGradient><linearGradient id="folderBottom" x1="17" y1="194" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#7942C2"/><stop offset="1" stop-color="#864ACF"/></linearGradient></defs><path d="M104.425 42.378C100.056 37.073 93.544 34 86.671 34H29C22.373 34 17 39.373 17 46V58.137V68.2V160C17 166.627 22.373 172 29 172H229C235.627 172 241 166.627 241 160V70.137C241 63.51 235.627 58.137 229 58.137H117.404L104.425 42.378Z" fill="#7942C2"/><path d="M92.789 74C97.764 74 102.605 72.387 106.586 69.402C113.002 64.594 120.782 62 128.778 62H229C235.627 62 241 67.373 241 74V108V198C241 204.627 235.627 210 229 210H29C22.373 210 17 204.627 17 198V108V86C17 79.373 22.373 74 29 74H87H92.789Z" fill="url(#folderFront)"/><path d="M106.586 69.402C102.602 72.383 97.766 74 92.79 74H29C22.37 74 17 79.37 17 86V90C17 83.37 22.37 78 29 78H92.79C97.764 78 102.599 76.394 106.576 73.411C113.002 68.593 120.782 66 128.778 66H229C235.63 66 241 71.37 241 78V74C241 67.37 235.63 62 229 62H128.783C120.782 62 113.002 64.594 106.586 69.402Z" fill="url(#folderTop)"/><path d="M17 194V198C17 204.63 22.37 210 29 210H229C235.63 210 241 204.63 241 198V194C241 200.63 235.63 206 229 206H29C22.37 206 17 200.63 17 194Z" fill="url(#folderBottom)"/><g transform="translate(8.8002 8.3396) scale(0.939254)"><svg x="0" y="0" width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><defs><mask id="markMask" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><svg x="72" y="80" width="112" height="112" viewBox="24 24 208 208" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" >
+  <title>Snow Shot</title>
+  <defs>
+    <!-- SwiftUI continuous corners with nominal radii 38 and 26, inset by 24 and 36. -->
+    <path id="mono_corner" d="M84 24H82.089268
+      C65.36262 24 56.999466 24 47.996771 26.846633
+      C38.167313 30.42428 30.42428 38.167313 26.846633 47.996771
+      C24 56.999466 24 65.36262 24 82.089268
+      V84H36V75.745289
+      C36 64.30074 36 58.578582 37.947696 52.418844
+      C40.39556 45.693424 45.693424 40.39556 52.418844 37.947696
+      C58.578582 36 64.30074 36 75.745289 36
+      H84Z"/>
+    <linearGradient id="mono_face" gradientUnits="userSpaceOnUse"
+                    x1="77" y1="113" x2="167.743653" y2="165.988994">
+      <stop offset="0" stop-color="#f5f5f5"/>
+      <stop offset=".47" stop-color="#e0e0e0"/>
+      <stop offset="1" stop-color="#c9c9c9"/>
+    </linearGradient>
+    <linearGradient id="mono_upper" gradientUnits="userSpaceOnUse"
+                    x1="111" y1="104" x2="146.405619" y2="44.414933">
+      <stop offset="0" stop-color="#b8b8b8"/>
+      <stop offset=".42" stop-color="#b8b8b8"/>
+      <stop offset=".65882" stop-color="#cfcfcf"/>
+      <stop offset="1" stop-color="#dedede"/>
+    </linearGradient>
+    <linearGradient id="mono_lower" gradientUnits="userSpaceOnUse"
+                    x1="145" y1="152" x2="111.280391" y2="210.793165">
+      <stop offset="0" stop-color="#b8b8b8"/>
+      <stop offset=".448" stop-color="#b8b8b8"/>
+      <stop offset=".71086" stop-color="#c9c9c9"/>
+      <stop offset="1" stop-color="#dbdbdb"/>
+    </linearGradient>
+  </defs>
+  <g id="mono_viewfinder" fill="#c2c2c2">
+    <use xlink:href="#mono_corner"/>
+    <use xlink:href="#mono_corner" transform="rotate(90 128 128)"/>
+    <use xlink:href="#mono_corner" transform="rotate(180 128 128)"/>
+    <use xlink:href="#mono_corner" transform="rotate(270 128 128)"/>
+  </g>
+  <g id="mono_letter">
+    <path fill="url(#mono_face)" d="M94 83L176 62L161 93L111 104L180 145L164 173L82 194L98 165L145 152L77 113Z"/>
+    <path fill="url(#mono_upper)" d="M89.379834 91.153235L94 83L176 62L161 93L111 104Z"/>
+    <path fill="url(#mono_lower)" d="M168.348101 165.390823L164 173L82 194L98 165L145 152Z"/>
+  </g>
+</svg></mask></defs><g ><rect width="256" height="256" fill="#FFFFFF" mask="url(#markMask)"/></g></svg></g></svg>

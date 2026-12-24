@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="folderFront" x1="17" y1="62" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF1F5"/></linearGradient><linearGradient id="folderTop" x1="17" y1="62" x2="241" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F8FAFC"/></linearGradient><linearGradient id="folderBottom" x1="17" y1="194" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#D7DDE6"/><stop offset="1" stop-color="#E3E8EF"/></linearGradient></defs><path d="M104.425 42.378C100.056 37.073 93.544 34 86.671 34H29C22.373 34 17 39.373 17 46V58.137V68.2V160C17 166.627 22.373 172 29 172H229C235.627 172 241 166.627 241 160V70.137C241 63.51 235.627 58.137 229 58.137H117.404L104.425 42.378Z" fill="#D7DDE6"/><path d="M92.789 74C97.764 74 102.605 72.387 106.586 69.402C113.002 64.594 120.782 62 128.778 62H229C235.627 62 241 67.373 241 74V108V198C241 204.627 235.627 210 229 210H29C22.373 210 17 204.627 17 198V108V86C17 79.373 22.373 74 29 74H87H92.789Z" fill="url(#folderFront)"/><path d="M106.586 69.402C102.602 72.383 97.766 74 92.79 74H29C22.37 74 17 79.37 17 86V90C17 83.37 22.37 78 29 78H92.79C97.764 78 102.599 76.394 106.576 73.411C113.002 68.593 120.782 66 128.778 66H229C235.63 66 241 71.37 241 78V74C241 67.37 235.63 62 229 62H128.783C120.782 62 113.002 64.594 106.586 69.402Z" fill="url(#folderTop)"/><path d="M17 194V198C17 204.63 22.37 210 29 210H229C235.63 210 241 204.63 241 198V194C241 200.63 235.63 206 229 206H29C22.37 206 17 200.63 17 194Z" fill="url(#folderBottom)"/><g transform="translate(15.6339 15.4181) scale(0.885945)"><svg x="72" y="80" width="112" height="112" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ><g xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" id="original_logo" transform="matrix(2.4381018,0,0,2.4381018,128,128)">
+    <g id="original_gear" mask="url(#original_holes)" fill="#000001">
+      <path d="m-31.1718-33.813208 26.496029 74.188883h9.3515399l26.49603-74.188883h-9.767164l-16.728866 47.588948q-1.662496 4.571864-2.805462 8.624198-1.142966 3.948427-1.870308 7.585137-.72734199-3.63671-1.8703079-7.689043-1.142966-4.052334-2.805462-8.728104l-16.624959-47.381136z" stroke="#000001" stroke-width="4.51171" id="original_path289" />
+      <circle transform="scale(-1,1)" r="43" fill="none" stroke="#000001" stroke-width="9" id="original_circle291" />
+      <g id="original_cogs" transform="scale(-1,1)">
+        <polygon id="original_cog" points="51 0 46 -3 46 3" stroke="#000001" stroke-linejoin="round" stroke-width="3" />
+        <use transform="rotate(11.25)" ns1:href="#original_cog" id="original_use294" />
+        <use transform="rotate(22.5)" ns1:href="#original_cog" id="original_use296" />
+        <use transform="rotate(33.75)" ns1:href="#original_cog" id="original_use298" />
+        <use transform="rotate(45)" ns1:href="#original_cog" id="original_use300" />
+        <use transform="rotate(56.25)" ns1:href="#original_cog" id="original_use302" />
+        <use transform="rotate(67.5)" ns1:href="#original_cog" id="original_use304" />
+        <use transform="rotate(78.75)" ns1:href="#original_cog" id="original_use306" />
+        <use transform="rotate(90)" ns1:href="#original_cog" id="original_use308" />
+        <use transform="rotate(101.25)" ns1:href="#original_cog" id="original_use310" />
+        <use transform="rotate(112.5)" ns1:href="#original_cog" id="original_use312" />
+        <use transform="rotate(123.75)" ns1:href="#original_cog" id="original_use314" />
+        <use transform="rotate(135)" ns1:href="#original_cog" id="original_use316" />
+        <use transform="rotate(146.25)" ns1:href="#original_cog" id="original_use318" />
+        <use transform="rotate(157.5)" ns1:href="#original_cog" id="original_use320" />
+        <use transform="rotate(168.75)" ns1:href="#original_cog" id="original_use322" />
+        <use transform="scale(-1)" ns1:href="#original_cog" id="original_use324" />
+        <use transform="rotate(191.25)" ns1:href="#original_cog" id="original_use326" />
+        <use transform="rotate(202.5)" ns1:href="#original_cog" id="original_use328" />
+        <use transform="rotate(213.75)" ns1:href="#original_cog" id="original_use330" />
+        <use transform="rotate(225)" ns1:href="#original_cog" id="original_use332" />
+        <use transform="rotate(236.25)" ns1:href="#original_cog" id="original_use334" />
+        <use transform="rotate(247.5)" ns1:href="#original_cog" id="original_use336" />
+        <use transform="rotate(258.75)" ns1:href="#original_cog" id="original_use338" />
+        <use transform="rotate(-90)" ns1:href="#original_cog" id="original_use340" />
+        <use transform="rotate(-78.75)" ns1:href="#original_cog" id="original_use342" />
+        <use transform="rotate(-67.5)" ns1:href="#original_cog" id="original_use344" />
+        <use transform="rotate(-56.25)" ns1:href="#original_cog" id="original_use346" />
+        <use transform="rotate(-45)" ns1:href="#original_cog" id="original_use348" />
+        <use transform="rotate(-33.75)" ns1:href="#original_cog" id="original_use350" />
+        <use transform="rotate(-22.5)" ns1:href="#original_cog" id="original_use352" />
+        <use transform="rotate(-11.25)" ns1:href="#original_cog" id="original_use354" />
+      </g>
+      <g id="original_mounts" transform="scale(-1,1)">
+        <polygon id="original_mount" points="0 -35 7 -42 -7 -42" stroke="#000001" stroke-linejoin="round" stroke-width="6" />
+        <use transform="rotate(72)" ns1:href="#original_mount" id="original_use358" />
+        <use transform="rotate(144)" ns1:href="#original_mount" id="original_use360" />
+        <use transform="rotate(216)" ns1:href="#original_mount" id="original_use362" />
+        <use transform="rotate(-72)" ns1:href="#original_mount" id="original_use364" />
+      </g>
+    </g>
+    <mask id="original_holes" mask-type="luminance">
+      <rect x="-60" y="-60" width="120" height="120" fill="#FFFFFF" id="original_rect368" />
+      <circle id="original_hole" cy="-40" r="3" fill="#000000" />
+      <use transform="rotate(72)" ns1:href="#original_hole" id="original_use371" />
+      <use transform="rotate(144)" ns1:href="#original_hole" id="original_use373" />
+      <use transform="rotate(216)" ns1:href="#original_hole" id="original_use375" />
+      <use transform="rotate(-72)" ns1:href="#original_hole" id="original_use377" />
+    </mask>
+  </g>
+  </svg></g></svg>
