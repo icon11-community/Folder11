@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="folderFront" x1="17" y1="62" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF1F5"/></linearGradient><linearGradient id="folderTop" x1="17" y1="62" x2="241" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F8FAFC"/></linearGradient><linearGradient id="folderBottom" x1="17" y1="194" x2="241" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#D7DDE6"/><stop offset="1" stop-color="#E3E8EF"/></linearGradient></defs><path d="M104.425 42.378C100.056 37.073 93.544 34 86.671 34H29C22.373 34 17 39.373 17 46V58.137V68.2V160C17 166.627 22.373 172 29 172H229C235.627 172 241 166.627 241 160V70.137C241 63.51 235.627 58.137 229 58.137H117.404L104.425 42.378Z" fill="#D7DDE6"/><path d="M92.789 74C97.764 74 102.605 72.387 106.586 69.402C113.002 64.594 120.782 62 128.778 62H229C235.627 62 241 67.373 241 74V108V198C241 204.627 235.627 210 229 210H29C22.373 210 17 204.627 17 198V108V86C17 79.373 22.373 74 29 74H87H92.789Z" fill="url(#folderFront)"/><path d="M106.586 69.402C102.602 72.383 97.766 74 92.79 74H29C22.37 74 17 79.37 17 86V90C17 83.37 22.37 78 29 78H92.79C97.764 78 102.599 76.394 106.576 73.411C113.002 68.593 120.782 66 128.778 66H229C235.63 66 241 71.37 241 78V74C241 67.37 235.63 62 229 62H128.783C120.782 62 113.002 64.594 106.586 69.402Z" fill="url(#folderTop)"/><path d="M17 194V198C17 204.63 22.37 210 29 210H229C235.63 210 241 204.63 241 198V194C241 200.63 235.63 206 229 206H29C22.37 206 17 200.63 17 194Z" fill="url(#folderBottom)"/><g transform="translate(18.0739 18.1389) scale(0.866853)"><svg x="72" y="80" width="112" height="112" viewBox="6 0 60 72" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"  id="original_Layer_1">
+  <!-- Generator: Adobe Illustrator 30.2.1, SVG Export Plug-In . SVG Version: 2.1.1 Build 1)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: url(#original_radial-gradient);
+      }
+
+      .st1 {
+        fill: url(#original_linear-gradient);
+      }
+
+      .st2 {
+        fill: url(#original_radial-gradient1);
+      }
+
+      .st3 {
+        fill: url(#original_radial-gradient3);
+      }
+
+      .st4 {
+        fill: url(#original_radial-gradient2);
+      }
+    </style>
+    <radialGradient id="original_radial-gradient" cx="3.037" cy="57.459" fx="3.037" fy="57.459" r="121.444" gradientTransform="translate(73) rotate(-180) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".008" stop-color="#90ffff"/>
+      <stop offset=".079" stop-color="#81f8fa"/>
+      <stop offset=".213" stop-color="#5de5ed"/>
+      <stop offset=".339" stop-color="#35d2e0"/>
+    </radialGradient>
+    <radialGradient id="original_radial-gradient1" cx="15.197" cy="42.817" fx="-20.033" fy="36.517" r="122.054" gradientTransform="translate(73) rotate(-180) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".032" stop-color="#00f3f4"/>
+      <stop offset=".447" stop-color="#048ea7"/>
+    </radialGradient>
+    <radialGradient id="original_radial-gradient2" cx="11.522" cy="28.78" fx="11.522" fy="28.78" r="74.953" gradientTransform="translate(73) rotate(-180) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".182" stop-color="#348da2"/>
+      <stop offset=".833" stop-color="#126176"/>
+    </radialGradient>
+    <linearGradient id="original_linear-gradient" x1="-23.954" y1="3.056" x2="69.823" y2="19.591" gradientTransform="translate(73) rotate(-180) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".18" stop-color="#25839a"/>
+      <stop offset=".555" stop-color="#265564"/>
+    </linearGradient>
+    <radialGradient id="original_radial-gradient3" cx="59.232" cy="65.22" fx="59.232" fy="65.22" r="325.339" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d0d0d0"/>
+      <stop offset=".637" stop-color="#c1c1c1"/>
+      <stop offset=".922" stop-color="#bababa"/>
+    </radialGradient>
+  </defs>
+  <path class="st0" d="M6,54h60v8c0,5.519-4.481,10-10,10H16c-5.519,0-10-4.481-10-10v-8h0Z"/>
+  <path class="st2" d="M66,36v18s0,8,0,8c0-4.418-3.582-8-8-8H6v-18h60Z"/>
+  <path class="st4" d="M66,18v18s0,8,0,8c0-4.418-3.582-8-8-8H6v-18h60Z"/>
+  <path class="st1" d="M16,0h40c5.523,0,10,4.477,10,10v8s0,8,0,8c0-4.418-3.582-8-8-8H6v-8C6,4.477,10.477,0,16,0Z"/>
+  <path class="st3" d="M54.25,34.99l-4.385-4.385c-.807-.807-2.116-.807-2.923,0l-5.941,5.941V0h-10v36.547l-5.941-5.941c-.807-.807-2.116-.807-2.923,0l-4.385,4.385c-.807.807-.807,2.116,0,2.923l14.556,14.557c2.04,2.04,5.347,2.04,7.386,0l14.556-14.557c.807-.807.807-2.116,0-2.923Z"/>
+</svg></g></svg>

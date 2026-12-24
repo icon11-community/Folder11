@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><g transform="translate(7.1023 6.8281) scale(0.944816)"><svg x="16" y="16" width="224" height="224" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256"><g xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" id="logo" transform="matrix(2.4381018,0,0,2.4381018,128,128)">
+    <g id="gear" mask="url(#holes)" fill="#000001">
+      <path d="m-31.1718-33.813208 26.496029 74.188883h9.3515399l26.49603-74.188883h-9.767164l-16.728866 47.588948q-1.662496 4.571864-2.805462 8.624198-1.142966 3.948427-1.870308 7.585137-.72734199-3.63671-1.8703079-7.689043-1.142966-4.052334-2.805462-8.728104l-16.624959-47.381136z" stroke="#000001" stroke-width="4.51171" id="path289" />
+      <circle transform="scale(-1,1)" r="43" fill="none" stroke="#000001" stroke-width="9" id="circle291" />
+      <g id="cogs" transform="scale(-1,1)">
+        <polygon id="cog" points="51 0 46 -3 46 3" stroke="#000001" stroke-linejoin="round" stroke-width="3" />
+        <use transform="rotate(11.25)" ns1:href="#cog" id="use294" />
+        <use transform="rotate(22.5)" ns1:href="#cog" id="use296" />
+        <use transform="rotate(33.75)" ns1:href="#cog" id="use298" />
+        <use transform="rotate(45)" ns1:href="#cog" id="use300" />
+        <use transform="rotate(56.25)" ns1:href="#cog" id="use302" />
+        <use transform="rotate(67.5)" ns1:href="#cog" id="use304" />
+        <use transform="rotate(78.75)" ns1:href="#cog" id="use306" />
+        <use transform="rotate(90)" ns1:href="#cog" id="use308" />
+        <use transform="rotate(101.25)" ns1:href="#cog" id="use310" />
+        <use transform="rotate(112.5)" ns1:href="#cog" id="use312" />
+        <use transform="rotate(123.75)" ns1:href="#cog" id="use314" />
+        <use transform="rotate(135)" ns1:href="#cog" id="use316" />
+        <use transform="rotate(146.25)" ns1:href="#cog" id="use318" />
+        <use transform="rotate(157.5)" ns1:href="#cog" id="use320" />
+        <use transform="rotate(168.75)" ns1:href="#cog" id="use322" />
+        <use transform="scale(-1)" ns1:href="#cog" id="use324" />
+        <use transform="rotate(191.25)" ns1:href="#cog" id="use326" />
+        <use transform="rotate(202.5)" ns1:href="#cog" id="use328" />
+        <use transform="rotate(213.75)" ns1:href="#cog" id="use330" />
+        <use transform="rotate(225)" ns1:href="#cog" id="use332" />
+        <use transform="rotate(236.25)" ns1:href="#cog" id="use334" />
+        <use transform="rotate(247.5)" ns1:href="#cog" id="use336" />
+        <use transform="rotate(258.75)" ns1:href="#cog" id="use338" />
+        <use transform="rotate(-90)" ns1:href="#cog" id="use340" />
+        <use transform="rotate(-78.75)" ns1:href="#cog" id="use342" />
+        <use transform="rotate(-67.5)" ns1:href="#cog" id="use344" />
+        <use transform="rotate(-56.25)" ns1:href="#cog" id="use346" />
+        <use transform="rotate(-45)" ns1:href="#cog" id="use348" />
+        <use transform="rotate(-33.75)" ns1:href="#cog" id="use350" />
+        <use transform="rotate(-22.5)" ns1:href="#cog" id="use352" />
+        <use transform="rotate(-11.25)" ns1:href="#cog" id="use354" />
+      </g>
+      <g id="mounts" transform="scale(-1,1)">
+        <polygon id="mount" points="0 -35 7 -42 -7 -42" stroke="#000001" stroke-linejoin="round" stroke-width="6" />
+        <use transform="rotate(72)" ns1:href="#mount" id="use358" />
+        <use transform="rotate(144)" ns1:href="#mount" id="use360" />
+        <use transform="rotate(216)" ns1:href="#mount" id="use362" />
+        <use transform="rotate(-72)" ns1:href="#mount" id="use364" />
+      </g>
+    </g>
+    <mask id="holes" mask-type="luminance">
+      <rect x="-60" y="-60" width="120" height="120" fill="#FFFFFF" id="rect368" />
+      <circle id="hole" cy="-40" r="3" fill="#000000" />
+      <use transform="rotate(72)" ns1:href="#hole" id="use371" />
+      <use transform="rotate(144)" ns1:href="#hole" id="use373" />
+      <use transform="rotate(216)" ns1:href="#hole" id="use375" />
+      <use transform="rotate(-72)" ns1:href="#hole" id="use377" />
+    </mask>
+  </g>
+  </svg></g></svg>
