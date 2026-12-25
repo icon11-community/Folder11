@@ -20,8 +20,9 @@ concurrency:
 jobs:
   categorize:
     if: >-
+      github.repository_owner == 'icon11-community' && (
       github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+      github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
 
     steps:

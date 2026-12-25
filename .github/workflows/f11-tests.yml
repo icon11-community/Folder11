@@ -1,0 +1,61 @@
+name: f11 tests
+on:
+  push:
+    paths: ['tools/**', 'tests/**', 'scripts/**', 'pyproject.toml', '.github/workflows/f11-tests.yml']
+  pull_request:
+    paths: ['tools/**', 'tests/**', 'scripts/**', 'pyproject.toml', '.github/workflows/f11-tests.yml']
+  workflow_dispatch:
+jobs:
+  test:
+    if: github.repository_owner != 'icon11-community'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -e ".[test]"
+      - run: python -m pytest -q
+  exe:
+    if: github.repository_owner != 'icon11-community' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -e ".[all,exe]"
+      - run: pyinstaller --noconfirm --onedir --console --name f11 --paths tools --add-data "svg;svg" --add-data "small;small" --add-data "tools/f11/data;f11/data" --collect-all resvg_py --collect-all pypdfium2 --collect-submodules f11 --exclude-module pymupdf --exclude-module fitz --exclude-module numpy --exclude-module onnxruntime scripts/f11_entry.py
+      - run: dist\f11\f11.exe search pictures --limit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: f11-windows
+          path: dist/f11
+  mac-extension:
+    if: github.repository_owner != 'icon11-community'
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/build-mac.sh
+      - name: Run the packed extension's server over stdio
+        run: |
+          mkdir -p /tmp/ext && cd /tmp/ext && unzip -q "$GITHUB_WORKSPACE"/dist/folder11-*-macos.mcpb
+          test -x server/f11
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            | server/f11 mcp | head -c 300
+      - uses: actions/upload-artifact@v4
+        with:
+          name: folder11-macos-mcpb
+          path: dist/*.mcpb

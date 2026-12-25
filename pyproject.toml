@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "f11"
+version = "0.2.2"
+description = "Folder11: Windows 11 style folder icons and one-step folder tidying for people and AI agents (CLI + MCP server)."
+readme = "tools/f11/README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "resvg-py>=0.5",
+  "pillow>=10",
+  "mcp>=2.3",          # so `uvx --from git+https://github.com/Mulhamx4/Folder11 f11 mcp` just works
+  "pypdfium2>=4",      # PDF / Illustrator logos for brand icons
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "mcp>=2.3"]
+mcp = ["mcp>=2.3"]
+anthropic = ["anthropic>=1.0"]
+pdf = ["pypdfium2>=4"]
+exe = ["pyinstaller>=6"]
+all = ["mcp>=2.3", "anthropic>=1.0", "pypdfium2>=4"]
+
+[project.scripts]
+f11 = "f11.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "tools" }
+
+[tool.setuptools.packages.find]
+where = ["tools"]
+
+[tool.setuptools.package-data]
+f11 = ["data/*.json", "data/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["windows_only: needs Windows shell APIs"]

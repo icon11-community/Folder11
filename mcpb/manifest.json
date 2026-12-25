@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "folder11",
+  "display_name": "Folder11 — folder icons & tidy folders",
+  "version": "0.2.2",
+  "description": "Windows 11 style folder icons for any folder: find, design or make one from a project's logo, and tidy a whole folder in one step. Every change can be undone.",
+  "long_description": "Folder11 gives Claude tools to work with folders on Windows and macOS:\n\n- **Tidy a folder**: sort loose files into named subfolders (English or Arabic names), each with a matching icon. Nothing moves until you approve the plan, and one undo puts every file back.\n- **Icon for a folder**: search 1,700+ Windows 11 style icons (English or Arabic words), or let Claude draw a new one.\n- **Brand icons**: put a client or project's own logo on a folder in its brand colour.\n\nTry the prompts: *Tidy a folder*, *Icon for a folder*, *Brand icons for project folders*. Files inside folders are never edited; icons are stored as hidden files inside each folder.",
+  "author": { "name": "Mulhamx4", "url": "https://github.com/Mulhamx4" },
+  "repository": { "type": "git", "url": "https://github.com/Mulhamx4/Folder11" },
+  "homepage": "https://github.com/Mulhamx4/Folder11",
+  "support": "https://github.com/Mulhamx4/Folder11/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/f11.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/f11.exe",
+      "args": ["mcp"],
+      "env": {}
+    }
+  },
+  "tools": [
+    { "name": "open_panel", "description": "Open a local control panel: purpose, style and live previews (system light/dark suggested)" },
+    { "name": "panel_answers", "description": "The choices made in the control panel" },
+    { "name": "get_started", "description": "Ask what the folders are for and which style (or a custom one) before starting" },
+    { "name": "list_styles", "description": "Icon styles: Windows 11 or macOS, light, solid, dark, auto, and custom ones" },
+    { "name": "save_style", "description": "Save a custom style the user designed" },
+    { "name": "search_icons", "description": "Find Folder11 icons by name or topic (English or Arabic)" },
+    { "name": "icon_preview", "description": "Show an icon as an image before applying it" },
+    { "name": "apply_icon", "description": "Set a folder's icon" },
+    { "name": "reset_icon", "description": "Remove a folder's custom icon" },
+    { "name": "folder_status", "description": "Show a folder's current icon" },
+    { "name": "design_icon", "description": "Make a new icon from an emblem Claude draws or 1-3 letters" },
+    { "name": "lint_icon", "description": "Check an SVG icon against the Folder11 rules" },
+    { "name": "find_logos", "description": "Find likely logo files inside a project folder" },
+    { "name": "brand_icon", "description": "Folder icon made from a project's own logo in its brand colour" },
+    { "name": "plan_organize", "description": "Plan sorting a folder's loose files into subfolders (moves nothing)" },
+    { "name": "execute_plan", "description": "Carry out an approved plan, with folder icons" },
+    { "name": "undo", "description": "Undo any change exactly" },
+    { "name": "recent_changes", "description": "List recent changes and their undo ids" }
+  ],
+  "prompts": [
+    { "name": "start", "description": "Start here: asks what you need and which style first", "arguments": ["folder", "language"],
+      "text": "Help me with folder icons ${arguments.folder}. First call open_panel (lang ${arguments.language}) so I can choose the folder, the purpose and the style on the page (get_started if there is no browser), then follow its next steps. Show previews and wait for my OK before applying anything." },
+    { "name": "tidy_folder", "description": "Sort a folder's loose files into named subfolders with icons", "arguments": ["folder", "language"],
+      "text": "Tidy the folder ${arguments.folder} with the folder11 tools (folder names in ${arguments.language}). Show me the plan and wait for my OK before moving anything, then give me the undo id." },
+    { "name": "folder_icon", "description": "Pick or design an icon for one folder", "arguments": ["folder", "idea"],
+      "text": "Give the folder ${arguments.folder} a fitting Folder11 icon about ${arguments.idea}. Show me the best options with icon_preview first, then apply my choice." },
+    { "name": "brand_project_folders", "description": "Icons from each project's own logo", "arguments": ["parent_folder"],
+      "text": "For each project folder inside ${arguments.parent_folder}, find its logo and preview a brand_icon (preview_only). Show me all previews, skip folders without a logo or with a custom icon, and apply only after I approve." }
+  ],
+  "keywords": ["windows", "folder", "icons", "organize", "files", "arabic", "branding"],
+  "license": "See repository",
+  "compatibility": {
+    "platforms": ["win32"]
+  }
+}

@@ -1,0 +1,71 @@
+name: f11 release
+# Push a tag like v0.2.0 (or run by hand) to publish:
+#   folder11-<version>.mcpb        one-click Claude Desktop extension (Windows)
+#   folder11-<version>-macos.mcpb  the same for macOS (Apple silicon)
+#   f11-windows-<version>.zip  standalone f11.exe (CLI + MCP server), no Python needed
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository_owner != 'icon11-community'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test
+        shell: pwsh
+        run: |
+          uv venv .venv -p 3.13
+          uv pip install -p .venv -e ".[all,exe,test]"
+          .venv\Scripts\python -m pytest -q
+      - name: Build exe and extension
+        shell: pwsh
+        run: .\scripts\build-mcpb.ps1 -Rebuild
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Get-Content mcpb\manifest.json -Raw | ConvertFrom-Json).version
+          Compress-Archive -Path dist\f11\* -DestinationPath "dist\f11-windows-$v.zip"
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$v" }
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "Folder11 $tag" --notes "Double-click folder11-$v.mcpb to add Folder11 to Claude Desktop (Windows). f11-windows-$v.zip is the standalone CLI." "dist\folder11-$v.mcpb" "dist\f11-windows-$v.zip"
+          } else {
+            gh release upload $tag "dist\folder11-$v.mcpb" "dist\f11-windows-$v.zip" --clobber
+          }
+  release-mac:
+    if: github.repository_owner != 'icon11-community'
+    needs: release
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test
+        run: |
+          python -m pip install -q -e ".[test]"
+          python -m pytest -q
+      - run: bash scripts/build-mac.sh
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(python -c "import json;print(json.load(open('mcpb/manifest.json'))['version'])")
+          tag=$([ "$GITHUB_REF_TYPE" = tag ] && echo "$GITHUB_REF_NAME" || echo "v$v")
+          gh release upload "$tag" "dist/folder11-$v-macos.mcpb" --clobber
