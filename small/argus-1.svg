@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><metadata>Argus task manager — source: https://github.com/Ray-lea/Argus/blob/main/resources/logo.svg (project AGPL-3.0-or-later)</metadata><rect x="10" y="10" width="236" height="236" rx="45" fill="#147EBB"/><g><g fill="#FFFFFF" fill-opacity="0.469">
+      <circle cx="71.36" cy="39.56" r="7.5"/>
+      <circle cx="95.36" cy="39.56" r="7.5"/>
+    </g>
+    <g fill="#FFFFFF">
+      <circle cx="47.36" cy="39.56" r="7.5"/>
+    </g>
+    
+    <g fill="#FFFFFF" fill-opacity="0.087">
+      <circle cx="47.36" cy="78.49" r="11.36"/>
+      <circle cx="47.36" cy="110.74" r="11.36"/>
+      <circle cx="47.36" cy="143" r="11.36"/>
+      <circle cx="47.36" cy="175.26" r="11.36"/>
+      <circle cx="79.61" cy="78.49" r="11.36"/>
+      <circle cx="79.61" cy="110.74" r="11.36"/>
+      <circle cx="79.61" cy="143" r="11.36"/>
+      <circle cx="111.87" cy="78.49" r="11.36"/>
+      <circle cx="111.87" cy="110.74" r="11.36"/>
+      <circle cx="111.87" cy="143" r="11.36"/>
+      <circle cx="111.87" cy="175.26" r="11.36"/>
+      <circle cx="144.13" cy="78.49" r="11.36"/>
+      <circle cx="144.13" cy="110.74" r="11.36"/>
+      <circle cx="176.39" cy="78.49" r="11.36"/>
+      <circle cx="176.39" cy="110.74" r="11.36"/>
+      <circle cx="176.39" cy="143" r="11.36"/>
+      <circle cx="208.64" cy="78.49" r="11.36"/>
+    </g>
+    <g fill="#FFFFFF" fill-opacity="0.67">
+      <circle cx="47.36" cy="207.51" r="11.36"/>
+      <circle cx="79.61" cy="175.26" r="11.36"/>
+      <circle cx="79.61" cy="207.51" r="11.36"/>
+      <circle cx="111.87" cy="207.51" r="11.36"/>
+      <circle cx="144.13" cy="143" r="11.36"/>
+      <circle cx="144.13" cy="175.26" r="11.36"/>
+      <circle cx="144.13" cy="207.51" r="11.36"/>
+      <circle cx="176.39" cy="175.26" r="11.36"/>
+      <circle cx="176.39" cy="207.51" r="11.36"/>
+    </g>
+    <g fill="#FFFFFF">
+      <circle cx="208.64" cy="110.74" r="11.36"/>
+      <circle cx="208.64" cy="143" r="11.36"/>
+      <circle cx="208.64" cy="175.26" r="11.36"/>
+      <circle cx="208.64" cy="207.51" r="11.36"/>
+    </g>
+  </g></svg>
