@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><metadata>YASB | Smooth vector trace of exact official transparent mark; source official app icon dark backdrop retained | Source: https://github.com/amnweb/yasb/blob/main/src/assets/images/app_icon_transparent.png | Repository license: MIT (https://github.com/amnweb/yasb/blob/main/LICENSE) | Background reference: https://github.com/amnweb/yasb/blob/main/src/assets/images/app_icon.png
+MIT License
+
+Copyright (c) 2024 amnweb
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----
+
+Original project Yasb - Yet Another Status Bar (https://github.com/da-rth/yasb), which is licensed as follows:
+
+MIT License
+
+Copyright (c) 2021 denBot
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</metadata><rect x="9" y="9" width="238" height="238" rx="36" fill="#111315"/><g transform="translate(40.0899 32.0000) scale(1.078652)"><g transform="translate(-47 -39)"><g transform="translate(47 39)"><path d="M17.313-.188C13.847-.186,6.576-1.576,4,1C1.514,3.11,.134,4.232-.438,7.5C0,10,0,10,1.375,11.938C1.928,12.639,2.464,13.319,3,14c.985,2.955,1.624,5.498,3.5,8c.51,.68,1.005,1.34,1.5,2c.985,2.955,1.624,5.498,3.5,8c.51,.68,1.005,1.34,1.5,2c.985,2.955,1.624,5.498,3.5,8c.51,.68,1.005,1.34,1.5,2c.989,2.966,1.654,5.525,3.5,8.063c.51,.658,1.005,1.298,1.5,1.937c.667,1.667,1.333,3.333,2,5c1.02,1.318,2.02,2.652,3,4c.985,2.955,1.624,5.498,3.5,8c1.252,1.67,1.252,1.67,1.5,2c.985,2.955,1.624,5.498,3.5,8c1.253,1.67,1.253,1.67,1.5,2c.989,2.966,1.654,5.525,3.5,8.063C43,93,43,93,44.063,95.625c.318,.808,.628,1.591,.937,2.375c1.67,1.67,1.67,1.67,2,2c.967,2.965,1.657,5.528,3.5,8.063c1.785,2.306,2.714,4.119,3.5,6.937c-.189,3.582-.366,6.09-2.437,9.063C50,126,50,126,49,129c-.34,1.02-.67,2.01-1,3c-1.843,2.457-3.013,4.04-4,7c-.34,1.02-.67,2.01-1,3c-1.843,2.457-3.013,4.04-4,7c-1,3-1,3-2.5,5.063C35,156,35,156,33.938,158.5c-.319,.85-.629,1.675-.938,2.5c-1.191,2.242-2.02,4.084-2.625,6.563c-.551,3.584-.668,4.983,1.344,8.101c3.113,2.923,3.113,2.923,12.363,2.824c1.162-.038,2.29-.076,3.418-.113c6.608-.083,13.315,.274,19.563-2.187c3.584-2.198,5.582-4.185,7-8.188c.318-1.02,.628-2.01,.937-3c1.843-2.457,3.013-4.04,4-7c.34-1.02,.67-2.01,1-3c1.843-2.457,3.013-4.04,4-7c.34-1.02,.67-2.01,1-3c1.771-2.338,2.919-3.595,3.5-6.5c.5-2.5,.5-2.5,1.938-4.5c1.562-2,1.562-2,2.625-4.5c.782-2.087,.782-2.087,.937-2.5c1.355-2.354,1.993-3.925,2.266-6.656c-.013-2.375-.013-2.375-.016-2.844c.016-2.92-.019-4.98-1.207-7.656c-.355-.627-.699-1.236-1.043-1.844c-.933-2.986-1.615-5.486-3.5-8c-.51-.68-1.005-1.34-1.5-2c-.985-2.955-1.624-5.498-3.5-8c-.51-.68-1.005-1.34-1.5-2c-.989-2.966-1.654-5.525-3.5-8.062c-.51-.659-1.005-1.299-1.5-1.938c-.667-1.667-1.333-3.333-2-5c-1.02-1.318-2.02-2.652-3-4c-.985-2.955-1.624-5.498-3.5-8c-.51-.68-1.005-1.34-1.5-2c-.985-2.955-1.624-5.498-3.5-8c-.51-.68-1.005-1.34-1.5-2c-.989-2.966-1.654-5.525-3.5-8.062c-.51-.659-1.005-1.299-1.5-1.938c-.667-1.667-1.333-3.333-2-5c-1.02-1.318-2.02-2.652-3-4c-.989-2.966-1.654-5.525-3.5-8.062C49,20,49,20,48,17.563C45.751,11.799,42.125,5.525,36.438,2.75C35.609,2.495,34.804,2.248,34,2C31.607,.618,30.053,.005,27.267-.243c-1.051,.004-2.071,.008-3.091,.013c-2.81,.004-2.81,.004-3.365,.005C17.89-.194,17.89-.194,17.313-.188Z" fill="#FFFFFF"/>
+<path d="M144.875-.313C141.139-.285,132.774-1.774,130,1c-.744,.255-1.466,.503-2.187,.75c-4.374,1.944-7.954,4.397-10,8.813c-.277,.828-.545,1.633-.813,2.437c-1.878,2.425-3.016,4.048-4,7c-1,3-1,3-2.5,5.063C109,27,109,27,107.938,29.5c-.783,2.088-.783,2.088-.938,2.5c-.684,1.325-1.35,2.659-2,4c-.937,2.998-1.646,5.513-3.5,8.063C100,46,100,46,98.938,48.5c-.783,2.088-.783,2.088-.938,2.5c-1.278,2.259-1.982,3.837-2.266,6.438c.013,2.139,.013,2.139,.016,2.562c-.017,2.757,.071,4.602,1.207,7.125c.355,.638,.699,1.256,1.043,1.875c.933,2.986,1.615,5.486,3.5,8c.51,.68,1.005,1.34,1.5,2c.989,2.966,1.654,5.525,3.5,8.063c.51,.658,1.005,1.298,1.5,1.937c1.055,3.165,1.396,4.614,4.25,6.438c3.553,.726,5.503,.112,8.75-1.438c.835-2.505,.835-2.505,1-3c1.892-2.386,3.024-4.072,4-7c.835-2.505,.835-2.505,1-3c1.843-2.457,3.013-4.04,4-7c1-3,1-3,2.5-5.062C135,67,135,67,136.063,64.5c.318-.85,.628-1.675,.937-2.5c.684-1.325,1.35-2.659,2-4c.629-2.012,1.296-4.013,2-6c1.843-2.457,3.013-4.04,4-7c.34-1.02,.67-2.01,1-3c1.843-2.457,3.013-4.04,4-7c.34-1.02,.67-2.01,1-3c1.843-2.457,3.013-4.04,4-7c1-3,1-3,2.5-5.062C159,18,159,18,160.063,15.5c.318-.85,.628-1.675,.937-2.5c1.188-2,1.188-2,2-4c-.21-2.803-.817-4.662-2.152-7.13C159,0,159,0,156.105-.47c-2.912,.037-2.912,.037-3.488,.044c-1.287,.009-2.536,.017-3.785,.026c-1.345,.029-2.651,.058-3.957,.087Z" fill="#FFFFFF"/>
+</g></g></g></svg>
