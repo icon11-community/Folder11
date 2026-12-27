@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><metadata>Seelen UI | Exact official geometry, converted percentage lengths to equivalent absolute values and adapted colorways | Source: https://github.com/eythaann/Seelen-UI/blob/master/src/static/icons/app/icon.svg | Repository license: AGPL-3.0 (https://github.com/eythaann/Seelen-UI/blob/master/LICENSE)</metadata><g transform="translate(19.0000 19.0000) scale(0.851562)"><g><defs>
+    <linearGradient id="seelen-bg" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color: #fa2317; stop-opacity: 1"/>
+      <stop offset="50%" style="stop-color: #ac4ef4; stop-opacity: 1"/>
+      <stop offset="100%" style="stop-color: #006cfa; stop-opacity: 1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="256" height="256" rx="40.96" ry="40.96" fill="url(#seelen-bg)" fill-opacity="1"/><line x1="128" y1="0" x2="128" y2="256" stroke="#FAFAFA" stroke-width="10.24" stroke-dasharray="27.904 10.112"/><line x1="128" y1="128" x2="256" y2="128" stroke="#FAFAFA" stroke-width="10.24" stroke-dasharray="24.32 10.24"/></g></g></svg>
