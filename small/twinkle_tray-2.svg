@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><metadata>Twinkle Tray | source-derived vector of official circular logo | Source: https://github.com/xanderfrangos/twinkle-tray/blob/master/src/assets/logo-512.png | Repository license: MIT (https://github.com/xanderfrangos/twinkle-tray/blob/master/LICENSE)
+MIT License
+
+Copyright (c) 2019 Xander Frangos
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</metadata><g transform="translate(19.0000 19.0000) scale(0.425781)"><g><defs><linearGradient id="tt-disc" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#1A022E"/><stop offset="0.5" stop-color="#1C012D"/><stop offset="1" stop-color="#1A022C"/></linearGradient></defs><circle cx="256" cy="256" r="256" fill="#D899FB"/><circle cx="256" cy="256" r="228.5" fill="url(#tt-disc)"/><path d="M255 59L309 200L447 256L309 312L255 453L201 312L64 256L201 200Z M255 120L272 238L388 255L272 274L255 393L238 274L120 255L238 239Z" fill="#D899FB" fill-rule="evenodd"/><path d="M137 136L173 146L183 183L146 174Z" fill="#D899FB"/><path d="M371 136L335 146L325 183L362 174Z" fill="#D899FB"/><path d="M137 376L146 339L183 329L173 366Z" fill="#D899FB"/><path d="M371 376L362 339L325 329L335 366Z" fill="#D899FB"/></g></g></svg>

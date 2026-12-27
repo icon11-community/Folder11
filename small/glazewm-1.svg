@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><metadata>GlazeWM | exact official logo icon paths and mask; wordmark omitted | Source: https://github.com/glzr-io/glazewm/blob/main/resources/assets/logo.svg | Repository license: GPL-3.0 (https://github.com/glzr-io/glazewm/blob/main/LICENSE.md)</metadata><rect x="9" y="9" width="238" height="238" rx="36" fill="#00576A"/><g transform="translate(29.0000 29.5882) scale(2.259175)"><g transform="translate(0 -4.99509)"><defs><mask id="mask0_1190_10405" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="4" width="88" height="89">
+    <path d="M78.417 4.99509H9.22553C4.13041 4.99509 0 9.10096 0 14.1658V82.9463C0 88.0112 4.13041 92.117 9.22553 92.117H78.417C83.5121 92.117 87.6426 88.0112 87.6426 82.9463V14.1658C87.6426 9.10096 83.5121 4.99509 78.417 4.99509Z" fill="#FFFFFF"/>
+  </mask>
+  </defs><g mask="url(#mask0_1190_10405)">
+    <path d="M0 4.99509H39.2085V32.5073C39.2085 33.7735 38.1759 34.7999 36.9021 34.7999H0V4.99509Z" fill="#FFFFFF" fill-opacity="0.77"/>
+    <path d="M0 41.678H36.9021C38.1759 41.678 39.2085 42.7044 39.2085 43.9707V92.117H0V41.678Z" fill="#FFFFFF" fill-opacity="0.52"/>
+    <path d="M46.125 64.6048C46.125 63.3386 47.1576 62.3121 48.4314 62.3121H87.6399V92.117H46.125V64.6048Z" fill="#FFFFFF" fill-opacity="0.92"/>
+    <path d="M46.125 4.99509H87.6399V55.4341H48.4314C47.1576 55.4341 46.125 54.4076 46.125 53.1414V4.99509Z" fill="#FFFFFF" fill-opacity="1.0"/>
+  </g>
+</g></g></svg>
