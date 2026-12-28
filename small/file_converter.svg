@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <metadata>File Converter; source: https://github.com/Tichau/FileConverter/blob/integration/Resources/Icons/ApplicationIcon.svg</metadata>
-  <g transform="translate(128 128) scale(0.9) translate(-128 -128)"><g transform="translate(128.000 128.000) scale(0.4200000) translate(-256.80000 -257.40000)">
+  <rect x="10" y="10" width="236" height="236" rx="38" fill="#126A9D"/><g transform="translate(128 128) scale(0.9) translate(-128 -128)"><g transform="translate(128.000 128.000) scale(0.4200000) translate(-256.80000 -257.40000)">
     <g>
       <g id="layer3" transform="translate(0,-280)" style="display:inline">
-        <circle style="opacity:1;fill:#0171bb;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:4;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path4286" cx="256.78796" cy="537.44055" r="250"/>
+        <circle style="opacity:1;fill:#FFFFFF;fill-opacity:0.82;fill-rule:nonzero;stroke:none;stroke-width:4;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path4286" cx="256.78796" cy="537.44055" r="250"/>
       </g>
       <g id="layer4" style="display:inline" transform="translate(0,-280)">
-        <circle style="opacity:1;fill:#004b82;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:5;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path4393" cx="255.53558" cy="533.7561" r="185.13635"/>
-        <path style="fill:#004b82;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 87.80481,449.67107 333.0473,168.99852 -96.87364,160.51324 C 91.88615,825.08129 11.90869,631.39751 11.43728,574.82897 Z" id="path4397"/>
+        <circle style="opacity:1;fill:#13679F;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:5;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path4393" cx="255.53558" cy="533.7561" r="185.13635"/>
+        <path style="fill:#13679F;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 87.80481,449.67107 333.0473,168.99852 -96.87364,160.51324 C 91.88615,825.08129 11.90869,631.39751 11.43728,574.82897 Z" id="path4397"/>
       </g>
       <g id="layer2" style="display:inline" transform="translate(0,-280)">
         <path style="opacity:1;fill:none;fill-opacity:1;fill-rule:nonzero;stroke:#ffffff;stroke-width:45;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path4307" d="M 392.85391,621.79725 A 164.15593,164.15593 0 0 1 186.19996,680.35848 164.15593,164.15593 0 0 1 98.497224,484.28834 164.15593,164.15593 0 0 1 279.89837,369.2714 164.15593,164.15593 0 0 1 419.83308,532.22399"/>
