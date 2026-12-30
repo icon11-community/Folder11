@@ -1,0 +1,10 @@
+*.egg-info/
+.pytest_cache/
+.venv/
+__pycache__/
+_f11_try/
+build/
+catalog.json
+dist/
+f11.spec
+.venv-mac/

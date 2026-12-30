@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Folder11</title>
+<style>
+  :root {
+    --bg: #EEF1F5; --surface: #FFFFFF; --sunk: #F6F8FA; --ink: #1B2330; --muted: #5B6576; --line: #D9DEE6;
+    --brand: #2F6FDE; --on-brand: #FFFFFF; --desk-light: #E4E8EE; --desk-dark: #1E2228; --warn: #B4540A;
+    --r-lg: 18px; --r-sm: 10px;
+    font-family: -apple-system, "SF Arabic", "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif;
+    color: var(--ink); background: var(--bg);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15181D; --surface: #1F242B; --sunk: #191D23; --ink: #E8ECF2; --muted: #9AA4B2; --line: #313842; --warn: #F0A35E; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-size: 16px; line-height: 1.55; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; }
+  header { grid-column: 1 / -1; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0; font-weight: 700; }
+
+  section.step { margin-bottom: 34px; }
+  .step > h2 { font-size: 20px; margin: 0 0 12px; display: flex; gap: 10px; align-items: center; }
+  .num { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 15px;
+         background: var(--brand); color: var(--on-brand); flex: none; }
+  .step.done .num { background: var(--surface); color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
+  .hint { color: var(--muted); font-size: 14px; margin: -4px 0 14px; max-width: 64ch; }
+  .card { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-sm); }
+  .btn { padding: 9px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-size: 15px; }
+  .btn.primary { background: var(--brand); color: var(--on-brand); border-color: transparent; font-weight: 600; }
+  .linkish { background: none; border: 0; color: var(--muted); font-size: 14px; text-decoration: underline; padding: 0 4px; }
+
+  /* 1. folder */
+  .pick { padding: 22px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .pick .icon { width: 56px; height: 56px; flex: none; }
+  .pick .what { flex: 1; min-width: 200px; }
+  .pick .what b { display: block; font-size: 18px; overflow-wrap: anywhere; }
+  .pick .what span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; display: block; }
+  .pick .acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .browser { margin-top: 10px; overflow: hidden; }
+  .places { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px; border-bottom: 1.5px solid var(--line); background: var(--sunk); }
+  .places button { padding: 4px 11px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; }
+  .crumb { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1.5px solid var(--line); }
+  .crumb .here { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dirs { max-height: 260px; overflow: auto; }
+  .dirs button { display: flex; width: 100%; gap: 10px; align-items: center; padding: 8px 14px; border: 0; background: none; text-align: start; font-size: 15px; }
+  .dirs button:hover { background: var(--sunk); }
+  .dirs svg { flex: none; color: var(--muted); }
+  .empty { padding: 14px; color: var(--muted); font-size: 14px; }
+
+  /* 2. purpose */
+  .purposes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .purpose { text-align: start; padding: 11px 14px; }
+  .purpose[aria-pressed="true"], .style[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+  .purpose b { display: block; font-weight: 600; }
+  .purpose span { color: var(--muted); font-size: 13.5px; }
+  textarea { width: 100%; min-height: 56px; margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm);
+             border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
+
+  /* 3. style */
+  .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+  .style { position: relative; padding: 10px 8px 12px; text-align: center; }
+  .style img { width: 80px; height: 80px; display: block; margin: 0 auto 6px; }
+  .style .t { font-size: 13px; line-height: 1.35; }
+  .badge { position: absolute; top: 6px; inset-inline-start: 6px; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--brand); color: var(--on-brand); }
+  .plus { width: 80px; height: 80px; margin: 0 auto 6px; border-radius: 16px; border: 2px dashed var(--line); display: grid; place-items: center; font-size: 32px; color: var(--muted); }
+  .builder { margin-top: 12px; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .seg { display: flex; border: 1.5px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+  .seg button { flex: 1; padding: 7px 6px; border: 0; background: transparent; font-size: 14px; }
+  .seg button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+  .colors { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  input[type=color] { width: 40px; height: 34px; padding: 2px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .text { width: 100%; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--sunk); }
+
+  /* 4. folders */
+  .bar { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; color: var(--muted); font-size: 14px; }
+  .bar .count { flex: 1; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+  .tile { position: relative; padding: 10px 6px 8px; text-align: center; }
+  .tile.off { opacity: .45; }
+  .tile.previewing { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+  .tile img { width: 72px; height: 72px; display: block; margin: 0 auto 4px; }
+  .tile .n { font-size: 12.5px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile .nl { font-size: 11px; color: var(--warn); }
+  .tile input { position: absolute; top: 6px; inset-inline-end: 6px; width: 17px; height: 17px; accent-color: var(--brand); }
+  .tile .open { all: unset; cursor: pointer; display: block; }
+  .tile .open:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+
+  /* the stage */
+  aside { position: sticky; top: 24px; align-self: start; }
+  .stage { border-radius: var(--r-lg); overflow: hidden; }
+  .desk { height: 290px; display: grid; place-items: center; background: var(--desk-light); transition: background .25s; position: relative; }
+  .desk.dark { background: var(--desk-dark); }
+  .desk img { width: 220px; height: 220px; transition: opacity .15s; }
+  .desk img.loading { opacity: .4; }
+  .desk .cap { position: absolute; bottom: 10px; font-size: 13px; color: #3C4451; max-width: 90%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .desk.dark .cap { color: #C9D0DA; }
+  .controls { padding: 14px 16px; display: grid; gap: 12px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .suggest { font-size: 13px; color: var(--muted); }
+  .start { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: var(--brand); color: var(--on-brand); font-size: 17px; font-weight: 600; }
+  .start:disabled { opacity: .45; cursor: not-allowed; }
+  .need { font-size: 13.5px; color: var(--muted); margin: -4px 0 0; text-align: center; min-height: 1.2em; }
+  .error { color: #C4302B; font-size: 14px; margin: 0; }
+  @media (prefers-color-scheme: dark) { .error { color: #FF8A80; } }
+
+  .done { max-width: 560px; margin: 12vh auto; padding: 32px; text-align: center; }
+  .done p { color: var(--muted); }
+  .waiting { position: fixed; inset: 0; background: rgb(0 0 0 / .35); display: grid; place-items: center; z-index: 5; }
+  .waiting > div { background: var(--surface); padding: 20px 26px; border-radius: 14px; font-size: 16px; max-width: 380px; text-align: center; }
+  .waiting p { margin: 0 0 14px; }
+
+  @media (max-width: 880px) {
+    .app { grid-template-columns: 1fr; }
+    aside { position: static; order: -1; }
+    .desk { height: 210px; } .desk img { width: 160px; height: 160px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="app" class="app" aria-busy="true">
+  <header><h1 id="title"></h1></header>
+  <div>
+    <section class="step" id="s-folder" aria-labelledby="h-folder">
+      <h2 id="h-folder"><span class="num">1</span><span id="t-folder"></span></h2>
+      <div class="card pick">
+        <svg class="icon" viewBox="0 0 56 56" aria-hidden="true"><path d="M5 14a5 5 0 0 1 5-5h12l5 5h19a5 5 0 0 1 5 5v23a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z" fill="var(--brand)" opacity=".9"/><path d="M5 21h46v21a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z" fill="var(--brand)"/></svg>
+        <div class="what"><b id="f-name"></b><span id="f-path" dir="ltr"></span></div>
+        <div class="acts">
+          <button class="btn primary" id="f-pick" type="button"></button>
+          <button class="linkish" id="f-browse" type="button"></button>
+        </div>
+      </div>
+      <div class="card browser" id="browser" hidden>
+        <div class="places" id="places"></div>
+        <div class="crumb">
+          <button class="btn" id="b-up" type="button" aria-label="up">↑</button>
+          <span class="here" id="b-here" dir="ltr"></span>
+          <button class="btn primary" id="b-use" type="button"></button>
+        </div>
+        <div class="dirs" id="dirs" role="list"></div>
+      </div>
+      <p class="error" id="f-error" role="alert"></p>
+    </section>
+
+    <section class="step" id="s-purpose" aria-labelledby="h-purpose">
+      <h2 id="h-purpose"><span class="num">2</span><span data-l="q_purpose"></span></h2>
+      <div class="purposes" id="purposes" role="group"></div>
+      <textarea id="details"></textarea>
+    </section>
+
+    <section class="step" id="s-style" aria-labelledby="h-style">
+      <h2 id="h-style"><span class="num">3</span><span data-l="q_style"></span></h2>
+      <p class="hint" id="style-hint"></p>
+      <div class="styles" id="styles" role="group"></div>
+      <div class="card builder" id="builder" hidden>
+        <div class="field"><label data-l="shape"></label><div class="seg" id="b-shape"></div></div>
+        <div class="field"><label data-l="front"></label><div class="seg" id="b-front"></div></div>
+        <div class="field"><label data-l="logo"></label><div class="seg" id="b-logo"></div></div>
+        <div class="field" id="f-logo-color" hidden><label id="l-logo-color"></label>
+          <div class="colors"><input type="color" id="b-logo-color" value="#FFFFFF"></div></div>
+        <div class="field"><label id="l-tab"></label>
+          <div class="colors"><input type="color" id="b-tab" value="#2F6FDE" disabled>
+            <button class="linkish" id="b-tab-toggle" type="button"></button></div></div>
+        <div class="field"><label id="l-front-colors"></label><div class="colors" id="b-front-colors"></div></div>
+        <div class="field"><label id="l-scale"></label><input type="range" id="b-scale" min="40" max="100" value="80"></div>
+        <div class="field"><label id="l-name"></label><input class="text" id="b-name" dir="ltr" placeholder="my_style" autocomplete="off"></div>
+      </div>
+    </section>
+
+    <section class="step" id="s-folders" aria-labelledby="h-folders" hidden>
+      <h2 id="h-folders"><span class="num">4</span><span id="t-folders"></span></h2>
+      <p class="hint" id="folders-hint"></p>
+      <div class="bar"><span class="count" id="f-count"></span>
+        <button class="linkish" id="all" type="button"></button><button class="linkish" id="none" type="button"></button></div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </div>
+
+  <aside>
+    <div class="card stage">
+      <div class="desk" id="desk"><img id="big" alt=""><span class="cap" id="cap"></span></div>
+      <div class="controls">
+        <div class="row"><span id="t-backdrop"></span><div class="seg" id="backdrop" style="min-width:150px"></div></div>
+        <div class="row"><span id="t-color"></span>
+          <div class="colors"><input type="color" id="color" value="#2F6FDE"><button class="linkish" id="color-auto" type="button" hidden></button></div></div>
+        <div class="suggest" id="suggest"></div>
+        <button class="start" id="start" type="button" disabled></button>
+        <p class="need" id="need" aria-live="polite"></p>
+        <p class="error" id="error" role="alert"></p>
+      </div>
+    </div>
+  </aside>
+</main>
+<div class="waiting" id="waiting" hidden><div><p id="waiting-text"></p><button class="btn" id="waiting-cancel" type="button"></button></div></div>
+
+<script>
+(() => {
+  const T = new URLSearchParams(location.search).get("t") || "";
+  const $ = (id) => document.getElementById(id);
+  const UI = {
+    ar: { title: "أيقونات المجلدات", folder: "المجلد", noFolder: "ما اخترت مجلد بعد", noFolderSub: "المجلد اللي فيه مجلدات العملاء أو المشاريع أو الملفات",
+          pick: "اختر مجلد", change: "تغيير", browse: "أو تصفّح هنا", hideBrowse: "إخفاء", use: "اختر هذا المجلد", emptyDir: "ما فيه مجلدات هنا.",
+          inside: (n) => n ? `فيه ${n} مجلد` : "ما فيه مجلدات داخله", picking: "اختر المجلد من النافذة اللي انفتحت…",
+          suggested: "مقترح", backdrop: "خلفية سطح المكتب", light: "فاتحة", dark: "داكنة", color: "لون المعاينة", fromLogo: "من الشعار",
+          start: "ابدأ", needFolder: "اختر المجلد", needPurpose: "اختر الغرض", needName: "اكتب اسم الستايل", needAny: "اختر مجلد واحد على الأقل",
+          styleHint: "جرّب الخلفية الفاتحة والداكنة في المعاينة لتتأكد أن المجلد واضح.",
+          folders: "المجلدات", foldersHint: "هذي مجلداتك بالستايل اللي اخترته. اضغط على مجلد لتشوفه كبير، وأزل العلامة عن اللي تبيه يبقى زي ما هو.",
+          count: (a, b) => `${a} من ${b} مختارة`, all: "الكل", none: "لا شي", noLogo: "ما لقيت شعار",
+          tabAuto: "لون العلامة", tabFixed: "لون ثابت", frontColors: "ألوان الواجهة (اختياري، حتى 3)", add: "+ لون", clear: "مسح",
+          scale: "حجم الشعار", name: "اسم الستايل (حروف إنجليزية صغيرة و _)", logoColor: "لون الشعار",
+          doneTitle: "تم. ارجع للمحادثة", doneText: "وصلت اختياراتك وراح يبدأ العمل، ويعرض عليك الأيقونات قبل أي تطبيق. تقدر تقفل هذي الصفحة.",
+          expired: "انتهت صلاحية الرابط. اطلب من الوكيل يفتح اللوحة من جديد.", sampleCap: "شعار تجريبي",
+          pickCancel: "ما لقيت النافذة؟ تصفّح هنا بدلها",
+          restart: "Folder11 تحدّث وهذي المحادثة تستخدم النسخة القديمة. افتح محادثة جديدة واطلب اللوحة مرة ثانية." },
+    en: { title: "Folder icons", folder: "Folder", noFolder: "No folder chosen yet", noFolderSub: "The folder that holds your client, project or file folders",
+          pick: "Choose folder", change: "Change", browse: "or browse here", hideBrowse: "Hide", use: "Use this folder", emptyDir: "No folders here.",
+          inside: (n) => n ? `${n} folders inside` : "No folders inside", picking: "Choose the folder in the window that opened…",
+          suggested: "Suggested", backdrop: "Desktop backdrop", light: "Light", dark: "Dark", color: "Preview colour", fromLogo: "From logo",
+          start: "Start", needFolder: "Choose the folder", needPurpose: "Pick what the icons are for", needName: "Name your style", needAny: "Keep at least one folder ticked",
+          styleHint: "Try the light and dark backdrops in the preview to check the folder stands out.",
+          folders: "Folders", foldersHint: "Your folders in the chosen style. Click one to see it large; untick any you want left as they are.",
+          count: (a, b) => `${a} of ${b} chosen`, all: "All", none: "None", noLogo: "No logo found",
+          tabAuto: "Brand colour", tabFixed: "Fixed colour", frontColors: "Front colours (optional, up to 3)", add: "+ colour", clear: "Clear",
+          scale: "Logo size", name: "Style name (lowercase letters and _)", logoColor: "Logo colour",
+          doneTitle: "Done. Back to the chat", doneText: "Your choices are in. You'll see the icons before anything is applied. You can close this page.",
+          expired: "This link has expired. Ask the agent to open the panel again.", sampleCap: "Sample logo",
+          pickCancel: "Can't see the window? Browse here instead",
+          restart: "Folder11 was updated and this chat still runs the old version. Open a new chat and ask for the panel again." },
+  };
+  const S = { purpose: null, style: null, color: null, previewFolder: null, include: new Set(), meta: {},
+              custom: { shape: "macos", front: "light", logo: "original", logo_color: "#FFFFFF", tab_color: "", front_colors: [], scale: 80, style_name: "" } };
+  let info, u, bigTimer, gridTimer, browsePath = null;
+
+  const api = (path, extra = {}) => `${path}?${new URLSearchParams({ t: T, ...extra })}`;
+  const read = async (r) => {
+    let out;
+    try { out = await r.json(); } catch (_) { throw new Error(u ? u.restart : "Folder11"); }
+    if (!r.ok) throw new Error(out.error || r.statusText);
+    return out;
+  };
+  const get = async (path, extra) => read(await fetch(api(path, extra)));
+  const post = async (path, body) =>
+    read(await fetch(api(path), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
+  const styleParams = () => {
+    const q = { style: S.style || "" };
+    if (S.style === "custom") Object.assign(q, { shape: S.custom.shape, front: S.custom.front, logo: S.custom.logo,
+      logo_color: S.custom.logo === "one_color" ? S.custom.logo_color : "", tab_color: S.custom.tab_color,
+      front_colors: S.custom.front_colors.join(","), scale: (S.custom.scale / 100).toFixed(2) });
+    return q;
+  };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function seg(box, options, get, set) {
+    box.innerHTML = "";
+    for (const o of options) {
+      const b = el("button", null, o.title); b.type = "button"; b.setAttribute("aria-pressed", String(get() === o.value));
+      b.onclick = () => { set(o.value); for (const x of box.children) x.setAttribute("aria-pressed", String(x === b)); };
+      box.appendChild(b);
+    }
+  }
+
+  // ---------- stage
+  function refresh() {
+    clearTimeout(bigTimer);
+    bigTimer = setTimeout(() => {
+      if (!S.style) return;
+      const q = { ...styleParams(), size: 512 };
+      if (S.previewFolder !== null) q.folder = S.previewFolder;
+      if (S.color) q.color = S.color;
+      const img = $("big");
+      img.classList.add("loading");
+      img.onload = img.onerror = () => img.classList.remove("loading");
+      img.src = api("/api/preview", q);
+      $("cap").textContent = S.previewFolder !== null ? info.folders[S.previewFolder] : u.sampleCap;
+      const shown = S.color || (S.previewFolder !== null && S.meta[S.previewFolder]?.color) || "#2F6FDE";
+      $("color").value = shown;
+      const [r, g, b] = [1, 3, 5].map((k) => parseInt(shown.slice(k, k + 2), 16));
+      document.documentElement.style.setProperty("--brand", shown);
+      document.documentElement.style.setProperty("--on-brand", (r * 299 + g * 587 + b * 114) / 1000 > 160 ? "#1B2330" : "#FFFFFF");
+      $("color-auto").hidden = !(S.previewFolder !== null && S.color);
+    }, 120);
+    clearTimeout(gridTimer);
+    gridTimer = setTimeout(refreshGrid, 350);
+    validate();
+  }
+
+  function validate() {
+    let need = "";
+    if (!info.folder && S.purpose !== "other") need = u.needFolder;
+    else if (!S.purpose) need = u.needPurpose;
+    else if (S.style === "custom" && !/^[a-z0-9]+(_[a-z0-9]+)*$/.test(S.custom.style_name)) need = u.needName;
+    else if (info.folders.length && !S.include.size) need = u.needAny;
+    $("start").disabled = !!need || !S.style;
+    $("need").textContent = need;
+    $("s-folder").classList.toggle("done", !!info.folder);
+    $("s-purpose").classList.toggle("done", !!S.purpose);
+  }
+
+  // ---------- 1. folder
+  function renderFolder() {
+    const has = !!info.folder;
+    $("f-name").textContent = has ? info.folder_name : u.noFolder;
+    $("f-path").textContent = has ? `${info.folder}  ·  ${u.inside(info.folders.length)}` : u.noFolderSub;
+    $("f-pick").textContent = has ? u.change : u.pick;
+    $("f-pick").classList.toggle("primary", !has);
+    $("f-browse").textContent = $("browser").hidden ? u.browse : u.hideBrowse;
+  }
+
+  async function chosen(newInfo) {
+    info = { ...info, ...newInfo };
+    S.previewFolder = null; S.color = null; S.meta = {};
+    S.include = new Set(info.folders.map((_, i) => i));
+    $("browser").hidden = true;
+    renderFolder(); buildGrid(); refresh();
+  }
+
+  let pickRun = 0;
+  $("f-pick").onclick = async () => {
+    const run = ++pickRun;
+    $("f-error").textContent = ""; $("waiting-text").textContent = u.picking; $("waiting").hidden = false;
+    try {
+      const out = await post("/api/pick", {});
+      if (run === pickRun && !out.cancelled) await chosen(out);
+    } catch (e) { if (run === pickRun) { $("f-error").textContent = e.message; openBrowser(); } }
+    finally { if (run === pickRun) $("waiting").hidden = true; }
+  };
+  $("waiting-cancel").onclick = () => { pickRun++; $("waiting").hidden = true; openBrowser(); };
+  $("f-browse").onclick = () => $("browser").hidden ? openBrowser() : ($("browser").hidden = true, renderFolder());
+
+  async function openBrowser(path) {
+    $("browser").hidden = false; renderFolder();
+    await go(path || info.folder || null);
+  }
+  async function go(path) {
+    $("f-error").textContent = "";
+    try {
+      const d = await get("/api/browse", path ? { path } : {});
+      browsePath = d.path;
+      $("b-here").textContent = d.path; $("b-here").title = d.path;
+      $("b-up").disabled = !d.parent; $("b-up").onclick = () => go(d.parent);
+      const places = $("places"); places.innerHTML = "";
+      for (const p of d.places) { const b = el("button", null, p.name); b.type = "button"; b.title = p.path; b.onclick = () => go(p.path); places.appendChild(b); }
+      const list = $("dirs"); list.innerHTML = "";
+      if (!d.dirs.length) list.appendChild(el("div", "empty", u.emptyDir));
+      for (const x of d.dirs) {
+        const b = el("button"); b.type = "button"; b.setAttribute("role", "listitem");
+        b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+        b.appendChild(el("span", null, x.name));
+        b.onclick = () => go(x.path);
+        list.appendChild(b);
+      }
+      list.scrollTop = 0;
+    } catch (e) { $("f-error").textContent = e.message; }
+  }
+  $("b-use").onclick = async () => {
+    try { await chosen(await post("/api/folder", { path: browsePath })); } catch (e) { $("f-error").textContent = e.message; }
+  };
+
+  // ---------- 2. purpose
+  function renderPurposes() {
+    const box = $("purposes");
+    for (const p of info.purposes) {
+      const [head, ...rest] = p.title.split(" — ");
+      const b = el("button", "card purpose"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.append(el("b", null, head), el("span", null, rest.join(" — ")));
+      b.onclick = () => { S.purpose = p.value; for (const x of box.children) x.setAttribute("aria-pressed", String(x === b)); validate(); };
+      box.appendChild(b);
+    }
+    $("details").placeholder = info.labels.q_details;
+  }
+
+  // ---------- 3. style
+  function renderStyles() {
+    const box = $("styles"); box.innerHTML = "";
+    const pick = (name, card) => {
+      S.style = name;
+      for (const x of box.children) x.setAttribute("aria-pressed", String(x === card));
+      $("builder").hidden = name !== "custom";
+      refresh();
+    };
+    for (const s of info.styles) {
+      const card = el("button", "card style"); card.type = "button"; card.setAttribute("aria-pressed", "false");
+      const img = el("img"); img.alt = ""; img.src = api("/api/preview", { style: s.name, size: 256 });
+      card.append(img, el("div", "t", s.title));
+      if (s.name === info.suggested.style) card.appendChild(el("span", "badge", u.suggested));
+      card.onclick = () => pick(s.name, card);
+      box.appendChild(card);
+      if (s.name === info.suggested.style) pick(s.name, card);
+    }
+    const c = el("button", "card style"); c.type = "button"; c.setAttribute("aria-pressed", "false");
+    const plus = el("div", "plus", "+"); plus.setAttribute("aria-hidden", "true");
+    c.append(plus, el("div", "t", info.labels.custom.split(" — ")[0]));
+    c.onclick = () => pick("custom", c);
+    box.appendChild(c);
+  }
+
+  function renderBuilder() {
+    const C = S.custom;
+    seg($("b-shape"), info.shapes, () => C.shape, (v) => { C.shape = v; refresh(); });
+    seg($("b-front"), info.fronts, () => C.front, (v) => { C.front = v; refresh(); });
+    seg($("b-logo"), info.logos, () => C.logo, (v) => { C.logo = v; $("f-logo-color").hidden = v !== "one_color"; refresh(); });
+    $("l-logo-color").textContent = u.logoColor;
+    $("b-logo-color").oninput = (e) => { C.logo_color = e.target.value.toUpperCase(); refresh(); };
+    $("l-tab").textContent = info.labels.tab_color.split("(")[0].trim();
+    const tabBtn = $("b-tab-toggle"), tab = $("b-tab");
+    const syncTab = () => { tab.disabled = !C.tab_color; tabBtn.textContent = C.tab_color ? u.tabFixed : u.tabAuto; };
+    tabBtn.onclick = () => { C.tab_color = C.tab_color ? "" : tab.value.toUpperCase(); syncTab(); refresh(); };
+    tab.oninput = (e) => { C.tab_color = e.target.value.toUpperCase(); refresh(); };
+    syncTab();
+    $("l-front-colors").textContent = u.frontColors;
+    const fc = $("b-front-colors");
+    const draw = () => {
+      fc.innerHTML = "";
+      C.front_colors.forEach((v, i) => {
+        const inp = el("input"); inp.type = "color"; inp.value = v;
+        inp.oninput = (e) => { C.front_colors[i] = e.target.value.toUpperCase(); refresh(); };
+        fc.appendChild(inp);
+      });
+      if (C.front_colors.length < 3) { const a = el("button", "linkish", u.add); a.type = "button"; a.onclick = () => { C.front_colors.push(C.front_colors.at(-1) || "#F2C14E"); draw(); refresh(); }; fc.appendChild(a); }
+      if (C.front_colors.length) { const x = el("button", "linkish", u.clear); x.type = "button"; x.onclick = () => { C.front_colors = []; draw(); refresh(); }; fc.appendChild(x); }
+    };
+    draw();
+    $("l-scale").textContent = u.scale;
+    $("b-scale").oninput = (e) => { C.scale = +e.target.value; refresh(); };
+    $("l-name").textContent = u.name;
+    $("b-name").oninput = (e) => { C.style_name = e.target.value.trim(); validate(); };
+  }
+
+  // ---------- 4. folders
+  function buildGrid() {
+    const has = info.folders.length > 0;
+    $("s-folders").hidden = !has;
+    if (!has) return;
+    $("t-folders").textContent = u.folders;
+    $("folders-hint").textContent = u.foldersHint;
+    const grid = $("grid"); grid.innerHTML = "";
+    info.folders.forEach((name, i) => {
+      const tile = el("div", "card tile"); tile.dataset.i = i;
+      const cb = el("input"); cb.type = "checkbox"; cb.checked = S.include.has(i); cb.setAttribute("aria-label", name);
+      cb.onchange = () => { cb.checked ? S.include.add(i) : S.include.delete(i); tile.classList.toggle("off", !cb.checked); count(); validate(); };
+      const open = el("button", "open"); open.type = "button"; open.title = name;
+      const img = el("img"); img.alt = ""; img.loading = "lazy";
+      const note = el("div", "nl"); note.hidden = true;
+      open.append(img, el("div", "n", name), note);
+      open.onclick = () => {
+        const same = S.previewFolder === i;
+        S.previewFolder = same ? null : i; S.color = null;
+        for (const t of grid.children) t.classList.toggle("previewing", t === tile && !same);
+        refresh();
+      };
+      tile.append(open, cb); grid.appendChild(tile);
+    });
+    count();
+    // logo and colour per folder, a few at a time
+    let next = 0;
+    const work = async () => {
+      while (next < info.folders.length) {
+        const i = next++;
+        try {
+          const d = await get("/api/folder_info", { folder: i });
+          S.meta[i] = d;
+          const note = grid.children[i]?.querySelector(".nl");
+          if (note) { note.hidden = !!d.logo; note.textContent = u.noLogo; }
+          if (S.previewFolder === i && !S.color) refresh();
+        } catch (_) { /* the tile still shows */ }
+      }
+    };
+    for (let k = 0; k < 4; k++) work();
+  }
+  function count() {
+    $("f-count").textContent = u.count(S.include.size, info.folders.length);
+  }
+  function refreshGrid() {
+    if (!S.style) return;
+    const q = styleParams();
+    for (const tile of $("grid").children) tile.querySelector("img").src = api("/api/preview", { ...q, folder: tile.dataset.i, size: 128 });
+  }
+  $("all").onclick = () => setAll(true);
+  $("none").onclick = () => setAll(false);
+  function setAll(on) {
+    S.include = new Set(on ? info.folders.map((_, i) => i) : []);
+    for (const tile of $("grid").children) { tile.querySelector("input").checked = on; tile.classList.toggle("off", !on); }
+    count(); validate();
+  }
+
+  // ---------- stage controls and start
+  function renderStage() {
+    $("t-backdrop").textContent = u.backdrop;
+    const desk = $("desk"), mode = info.suggested.appearance;
+    desk.classList.toggle("dark", mode === "dark");
+    seg($("backdrop"), [{ value: "light", title: u.light }, { value: "dark", title: u.dark }], () => mode, (v) => desk.classList.toggle("dark", v === "dark"));
+    $("t-color").textContent = u.color;
+    $("color").oninput = (e) => { S.color = e.target.value.toUpperCase(); refresh(); };
+    $("color-auto").textContent = u.fromLogo;
+    $("color-auto").onclick = () => { S.color = null; refresh(); };
+    const st = info.styles.find((s) => s.name === info.suggested.style);
+    $("suggest").textContent = `${u.suggested}: ${st ? st.title : ""} (${info.suggested.reason})`;
+    $("start").textContent = u.start;
+    $("start").onclick = submit;
+    $("all").textContent = u.all; $("none").textContent = u.none;
+  }
+
+  async function submit() {
+    $("error").textContent = ""; $("start").disabled = true;
+    const body = { purpose: S.purpose, details: $("details").value.trim(), style: S.style };
+    if (S.style === "custom") body.custom = { ...S.custom, front_colors: S.custom.front_colors.join(","), scale: S.custom.scale / 100 };
+    if (info.folders.length && S.include.size < info.folders.length) body.folders = [...S.include].sort((a, b) => a - b);
+    try { await post("/api/submit", body); showDone(); }
+    catch (e) { $("error").textContent = e.message; validate(); }
+  }
+
+  function showDone() {
+    document.body.innerHTML = "";
+    const d = el("main", "done");
+    d.append(el("h1", null, u.doneTitle), el("p", null, u.doneText));
+    document.body.appendChild(d);
+  }
+
+  async function boot() {
+    const r = await fetch(api("/api/info"));
+    if (!r.ok) { document.body.innerHTML = ""; const d = el("main", "done"); d.append(el("p", null, UI.ar.expired), el("p", null, UI.en.expired)); document.body.appendChild(d); return; }
+    info = await r.json();
+    u = UI[info.lang] || UI.en;
+    if (!(info.api >= 2)) {
+      document.body.innerHTML = ""; const d = el("main", "done");
+      d.append(el("p", null, UI.ar.restart), el("p", null, UI.en.restart)); document.body.appendChild(d); return;
+    }
+    document.documentElement.lang = info.lang;
+    document.documentElement.dir = info.lang === "ar" ? "rtl" : "ltr";
+    document.title = u.title; $("title").textContent = u.title;
+    $("t-folder").textContent = u.folder; $("b-use").textContent = u.use; $("waiting-cancel").textContent = u.pickCancel;
+    for (const x of document.querySelectorAll("[data-l]")) x.textContent = info.labels[x.dataset.l];
+    $("style-hint").textContent = u.styleHint;
+    if (info.submitted) return showDone();
+    S.include = new Set(info.folders.map((_, i) => i));
+    renderFolder(); renderPurposes(); renderBuilder(); renderStage(); buildGrid(); renderStyles();
+    $("app").setAttribute("aria-busy", "false");
+    validate();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ on:
       - 'small/**'
 jobs:
   convert:
+    if: github.repository_owner == 'icon11-community'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout SVG Repo
